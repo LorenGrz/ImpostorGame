@@ -18,7 +18,7 @@ static export on GitHub Pages under `/ImpostorGame`, whose JS/CSS file names are
 
 - `public/manifest.webmanifest` (scope and start URL `/ImpostorGame/`) and icons (SVG, PNG 192/512).
 - `public/sw.js`, written by hand: pages network-first with a cached fallback, other same-scope files
-  cache-first. It precaches only the shell; after registering, `lib/install.ts` posts every file the
+  stale-while-revalidate (served from the cache, refreshed in the background). It precaches only the shell; after registering, `lib/install.ts` posts every file the
   page already loaded (`performance.getEntriesByType("resource")`) so the worker caches them.
 - Install button: Chrome's `beforeinstallprompt` (captured on module import so it is not lost); iOS
   has no API, so it shows the Safari steps.

@@ -1,4 +1,4 @@
-// Offline support: pages are network-first, files cache-first. The page sends the files it loaded (lib/install.ts).
+// Offline support: pages are network-first, files stale-while-revalidate. The page sends the files it loaded (lib/install.ts).
 const CACHE = "impostor-v1";
 
 self.addEventListener("install", (e) => {
@@ -59,9 +59,13 @@ self.addEventListener("fetch", (e) => {
     );
     return;
   }
+  // Stale-while-revalidate: answer from the cache, refresh it in the background.
   e.respondWith(
-    caches
-      .match(req)
-      .then((hit) => hit || fetch(req).then((res) => keep(req, res))),
+    caches.match(req).then((hit) => {
+      const net = fetch(req).then((res) => keep(req, res));
+      if (!hit) return net;
+      e.waitUntil(net.catch(() => {}));
+      return hit;
+    }),
   );
 });
