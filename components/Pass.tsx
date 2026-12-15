@@ -12,6 +12,8 @@ type Props = {
 };
 
 export function Pass({ round, index, seen, onOpen, onNext, onExit }: Props) {
+  const card = round.cards[index];
+  if (!card) return null;
   const total = round.players.length;
   const next = round.players[index + 1];
   return (
@@ -31,12 +33,7 @@ export function Pass({ round, index, seen, onOpen, onNext, onExit }: Props) {
           {round.players[index]}
         </span>
       </div>
-      <HoldCard
-        key={index}
-        card={round.cards[index]}
-        hint={round.hint}
-        onOpen={onOpen}
-      />
+      <HoldCard key={index} card={card} hint={round.hint} onOpen={onOpen} />
       <Button disabled={!seen} onClick={onNext}>
         {!seen
           ? "Mirá tu palabra para seguir"

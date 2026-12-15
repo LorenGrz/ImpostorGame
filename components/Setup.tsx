@@ -110,7 +110,9 @@ export function Setup({ settings: s, themes, onChange, onPlay }: Props) {
               type="button"
               aria-pressed={all}
               onClick={() =>
-                set({ themes: all ? [themes[0].id] : themes.map((t) => t.id) })
+                set({
+                  themes: themes.slice(0, all ? 1 : undefined).map((t) => t.id),
+                })
               }
               className={chip(all)}
             >

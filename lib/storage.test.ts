@@ -60,6 +60,8 @@ describe("parseSaved", () => {
     const parse = (players: unknown) =>
       parseSaved({ settings: { players } }, ids).settings.players;
     expect(parse([p(1), p(1), p(2)])).toEqual(defaultSettings(ids).players);
-    expect(parse([p(1), p(2), p(3, "x".repeat(40))])[2].name).toHaveLength(20);
+    expect(parse([p(1), p(2), p(3, "x".repeat(40))]).at(2)?.name).toHaveLength(
+      20,
+    );
   });
 });

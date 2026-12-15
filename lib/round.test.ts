@@ -1,18 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { createRound, maxImpostors } from "./round";
-import type { Theme } from "./words/types";
+import type { Entry, Theme } from "./words/types";
 
-const food: Theme = {
-  id: "comida",
-  name: "Comida",
-  entries: [{ word: "Pizza", hint: "Horno", similar: "Empanada" }],
-};
+const pizza: Entry = { word: "Pizza", hint: "Horno", similar: "Empanada" };
+const food: Theme = { id: "comida", name: "Comida", entries: [pizza] };
 const players = ["Ana", "Beto", "Caro", "Dani", "Eli"];
-/** Deterministic rng: cycles through the given values. */
-const seq = (...v: number[]) => {
-  let i = 0;
-  return () => v[i++ % v.length];
-};
 
 describe("maxImpostors", () => {
   it("should allow less than half of the players", () => {
@@ -28,7 +20,7 @@ describe("createRound", () => {
   const base = { players, impostors: 2 as const, hint: "none" as const };
 
   it("should give the word to everyone but the impostors", () => {
-    const r = createRound({ ...base }, food.entries[0], food, Math.random);
+    const r = createRound({ ...base }, pizza, food, Math.random);
     expect(r.impostors).toHaveLength(2);
     r.cards.forEach((c, i) =>
       expect(c.kind).toBe(r.impostors.includes(i) ? "impostor" : "word"),
@@ -41,7 +33,7 @@ describe("createRound", () => {
 
   it("should pick distinct impostors and a starter among all players", () => {
     for (let k = 0; k < 50; k++) {
-      const r = createRound(base, food.entries[0], food, Math.random);
+      const r = createRound(base, pizza, food, Math.random);
       expect(new Set(r.impostors).size).toBe(2);
       expect(r.starter).toBeGreaterThanOrEqual(0);
       expect(r.starter).toBeLessThan(players.length);
@@ -50,8 +42,8 @@ describe("createRound", () => {
 
   it("should show the clue that matches the hint mode", () => {
     const at = (hint: "none" | "related" | "category" | "similar") => {
-      const r = createRound({ ...base, hint }, food.entries[0], food, seq(0));
-      return r.cards[r.impostors[0]];
+      const r = createRound({ ...base, hint }, pizza, food, () => 0);
+      return r.cards.find((_, i) => r.impostors.includes(i));
     };
     expect(at("none")).toEqual({ kind: "impostor", clue: null });
     expect(at("related")).toEqual({ kind: "impostor", clue: "Horno" });
@@ -63,12 +55,8 @@ describe("createRound", () => {
     const counts = new Set<number>();
     for (let k = 0; k < 200; k++)
       counts.add(
-        createRound(
-          { ...base, impostors: "random" },
-          food.entries[0],
-          food,
-          Math.random,
-        ).impostors.length,
+        createRound({ ...base, impostors: "random" }, pizza, food, Math.random)
+          .impostors.length,
       );
     expect([...counts].sort()).toEqual([1, 2]);
   });
@@ -76,7 +64,7 @@ describe("createRound", () => {
   it("should clamp the impostor count when there are fewer players", () => {
     const r = createRound(
       { ...base, players: ["A", "B", "C"], impostors: 5 },
-      food.entries[0],
+      pizza,
       food,
       Math.random,
     );

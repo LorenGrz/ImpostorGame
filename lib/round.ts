@@ -49,13 +49,11 @@ export function createRound(
     s.impostors === "random"
       ? 1 + randInt(max, rng)
       : Math.min(s.impostors, max);
-  // Partial Fisher-Yates: the first `count` slots end up as distinct random players.
-  const order = [...Array(n).keys()];
-  for (let i = 0; i < count; i++) {
-    const j = i + randInt(n - i, rng);
-    [order[i], order[j]] = [order[j], order[i]];
-  }
-  const impostors = order.slice(0, count).sort((a, b) => a - b);
+  // Draw `count` distinct players out of the seat pool.
+  const pool = [...Array(n).keys()];
+  const impostors = Array.from({ length: count })
+    .flatMap(() => pool.splice(randInt(pool.length, rng), 1))
+    .sort((a, b) => a - b);
   const fake = impostorCard(s.hint, entry, theme);
   return {
     players: s.players,

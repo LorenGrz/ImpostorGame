@@ -23,7 +23,7 @@ describe("draw", () => {
 
   it("should start the deck over when it runs out and keep other themes' history", () => {
     const used = ["a:Uno", "a:Dos", "b:Tres", "z:Otra"];
-    const d = draw([themes[0]], used, () => 0);
+    const d = draw(themes.slice(0, 1), used, () => 0);
     expect(d.entry.word).toBe("Uno");
     expect(d.used).toEqual(["b:Tres", "z:Otra", "a:Uno"]);
   });

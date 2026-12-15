@@ -20,5 +20,6 @@ export function draw(
     fresh = all;
   }
   const pick = fresh[Math.floor(rng() * fresh.length)];
+  if (!pick) throw new Error("The chosen themes have no words");
   return { entry: pick.entry, theme: pick.theme, used: [...history, pick.key] };
 }
