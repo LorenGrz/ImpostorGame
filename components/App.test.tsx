@@ -1,7 +1,14 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
+import { HOLD_MS } from "./HoldButton";
 
 vi.mock("@/lib/sound", () => ({ play: vi.fn(), buzz: vi.fn() }));
 
@@ -34,6 +41,18 @@ describe("App", () => {
       fireEvent.click(screen.getByRole("button", { name: /Listo/ }));
     }
     expect(screen.getByText("Empieza")).toBeTruthy();
+
+    vi.useFakeTimers();
+    fireEvent.keyDown(
+      screen.getByRole("button", { name: "Mantené para revelar" }),
+      { key: " " },
+    );
+    act(() => {
+      vi.advanceTimersByTime(HOLD_MS);
+    });
+    vi.useRealTimers();
+    expect(screen.getByText(/El impostor era/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Otra ronda" })).toBeTruthy();
   });
 
   it("should save the played word so the next round draws another", () => {

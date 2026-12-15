@@ -75,8 +75,18 @@ describe("Discuss", () => {
     expect(play).toHaveBeenCalledOnce();
   });
 
-  it("should show no timer when minutes is zero and stay silent with sound off", () => {
-    renderDiscuss(0, false);
+  it("should stay silent at the end when sound is off", () => {
+    renderDiscuss(1, false);
+    fireEvent.click(screen.getByLabelText("Arrancar el tiempo"));
+    act(() => {
+      vi.advanceTimersByTime(61_000);
+    });
+    expect(screen.getByText("¡Tiempo!")).toBeTruthy();
+    expect(play).not.toHaveBeenCalled();
+  });
+
+  it("should show no timer when minutes is zero", () => {
+    renderDiscuss(0);
     expect(screen.queryByLabelText("Arrancar el tiempo")).toBeNull();
     expect(screen.getByText(/Debatan sin apuro/)).toBeTruthy();
   });
