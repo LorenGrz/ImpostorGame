@@ -33,15 +33,12 @@ export function Setup({ settings: s, themes, onChange, onPlay }: Props) {
   const count = s.impostors === "random" ? null : Math.min(s.impostors, max);
   const all = s.themes.length === themes.length;
 
-  const toggleTheme = (id: string) => {
-    const has = s.themes.includes(id);
-    if (has && s.themes.length === 1) return; // at least one theme stays on
+  const toggleTheme = (id: string) =>
     set({
       themes: themes
         .map((t) => t.id)
-        .filter((t) => (t === id ? !has : s.themes.includes(t))),
+        .filter((t) => (t === id) !== s.themes.includes(t)),
     });
-  };
 
   const chip = (on: boolean) =>
     `h-11 rounded-full px-4 text-base font-medium transition-[transform,background-color,color] duration-150 active:scale-95 ${
@@ -103,13 +100,15 @@ export function Setup({ settings: s, themes, onChange, onPlay }: Props) {
 
         <Section
           title="Temáticas"
-          aside={all ? "Todas" : `${s.themes.length} de ${themes.length}`}
+          aside={`${s.themes.length} de ${themes.length}`}
         >
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               aria-pressed={all}
-              onClick={() => set({ themes: themes.map((t) => t.id) })}
+              onClick={() =>
+                set({ themes: all ? [] : themes.map((t) => t.id) })
+              }
               className={chip(all)}
             >
               Todas
@@ -119,10 +118,8 @@ export function Setup({ settings: s, themes, onChange, onPlay }: Props) {
                 key={t.id}
                 type="button"
                 aria-pressed={s.themes.includes(t.id)}
-                onClick={() =>
-                  all ? set({ themes: [t.id] }) : toggleTheme(t.id)
-                }
-                className={chip(!all && s.themes.includes(t.id))}
+                onClick={() => toggleTheme(t.id)}
+                className={chip(s.themes.includes(t.id))}
               >
                 {t.name}
               </button>
@@ -192,7 +189,9 @@ export function Setup({ settings: s, themes, onChange, onPlay }: Props) {
 
       <div className="fixed inset-x-0 bottom-0 bg-gradient-to-t from-night from-60% to-transparent pt-8 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto max-w-md px-5">
-          <Button onClick={onPlay}>Jugar</Button>
+          <Button onClick={onPlay} disabled={s.themes.length === 0}>
+            {s.themes.length === 0 ? "Elegí al menos una temática" : "Jugar"}
+          </Button>
         </div>
       </div>
     </div>

@@ -32,22 +32,30 @@ const renderSetup = (settings: Settings = base) => {
 };
 
 describe("Setup", () => {
-  it("should pick only one theme when tapped while all are on, then toggle it", () => {
+  it("should turn every theme off with Todas, then on one by one", () => {
     const onChange = renderSetup();
+    fireEvent.click(screen.getByRole("button", { name: "Todas" }));
+    expect(onChange).toHaveBeenLastCalledWith({ ...base, themes: [] });
+    cleanup();
+    const next = renderSetup({ ...base, themes: [] });
+    expect(
+      screen.getByRole("button", { name: "Elegí al menos una temática" }),
+    ).toHaveProperty("disabled", true);
     fireEvent.click(screen.getByRole("button", { name: "B" }));
-    expect(onChange).toHaveBeenLastCalledWith({ ...base, themes: ["b"] });
+    expect(next).toHaveBeenLastCalledWith({ ...base, themes: ["b"] });
   });
 
-  it("should keep at least one theme and turn every theme on with Todas", () => {
-    const one = { ...base, themes: ["b"] };
-    const onChange = renderSetup(one);
+  it("should turn one theme off when all are on and show each theme's real state", () => {
+    const onChange = renderSetup();
+    expect(
+      screen.getByRole("button", { name: "B" }).getAttribute("aria-pressed"),
+    ).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "B" }));
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onChange).toHaveBeenLastCalledWith({ ...base, themes: ["a", "c"] });
+    cleanup();
+    const some = renderSetup({ ...base, themes: ["a"] });
     fireEvent.click(screen.getByRole("button", { name: "Todas" }));
-    expect(onChange).toHaveBeenLastCalledWith({
-      ...one,
-      themes: ["a", "b", "c"],
-    });
+    expect(some).toHaveBeenLastCalledWith({ ...base, themes: ["a", "b", "c"] });
   });
 
   it("should hide the impostor count when Al azar is on", () => {

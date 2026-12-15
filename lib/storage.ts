@@ -4,7 +4,7 @@ import type { HintMode, ImpostorCount } from "./round";
 export type Settings = {
   players: Player[];
   impostors: ImpostorCount;
-  /** Theme ids; never empty. */
+  /** Theme ids; empty while the group picks them ("Jugar" needs one). Stored empty, it loads as all. */
   themes: string[];
   hint: HintMode;
   /** Discussion length; 0 means no timer. */
