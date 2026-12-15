@@ -23,6 +23,12 @@ body {
   overscroll-behavior: none;
 }
 
+/* The used card flies past the screen edge: no sideways scroll while it does. */
+html,
+body {
+  overflow-x: clip;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-paper);
   outline-offset: 3px;
@@ -72,12 +78,14 @@ body {
 
 /* Passing the phone: the cards left peek under the current one, darker the deeper. */
 .deck-card {
+  --depth: calc(var(--k) * var(--step));
   background: color-mix(
     in oklab,
-    var(--color-paper) calc(70% - var(--k) * 18%),
+    var(--color-paper) max(8%, calc(70% - var(--depth) * 2%)),
     var(--color-night)
   );
-  transform: translateY(calc(var(--k) * 9px)) scale(calc(1 - var(--k) * 0.045));
+  transform: translateY(calc(var(--depth) * 1px))
+    scale(calc(1 - var(--depth) * 0.0015));
   transition: transform 420ms var(--ease-out-soft);
 }
 

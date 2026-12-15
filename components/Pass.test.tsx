@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { Round } from "@/lib/round";
 import { Pass } from "./Pass";
@@ -19,17 +19,17 @@ const round: Round = {
   starter: 0,
 };
 
-const renderAt = (index: number) =>
-  render(
-    <Pass
-      round={round}
-      index={index}
-      seen={false}
-      onOpen={() => {}}
-      onNext={() => {}}
-      onExit={() => {}}
-    />,
-  );
+const pass = (index: number) => (
+  <Pass
+    round={round}
+    index={index}
+    seen={false}
+    onOpen={() => {}}
+    onNext={() => {}}
+    onExit={() => {}}
+  />
+);
+const renderAt = (index: number) => render(pass(index));
 
 describe("Pass", () => {
   it("should fly the used card away face down when the phone moves on", () => {
@@ -39,14 +39,14 @@ describe("Pass", () => {
     expect(used?.textContent).not.toContain("Pizza");
   });
 
-  it("should have no used card for the first player", () => {
+  it("should have no used card when the first player holds the phone", () => {
     const { container } = renderAt(0);
     expect(container.querySelector("[data-used-card]")).toBeNull();
   });
 
-  it("should show up to three cards left in the deck", () => {
+  it("should stack every card still to deal when the deck shrinks", () => {
     expect(renderAt(0).container.querySelectorAll("[data-deck]")).toHaveLength(
-      3,
+      5,
     );
     cleanup();
     expect(renderAt(4).container.querySelectorAll("[data-deck]")).toHaveLength(
@@ -58,8 +58,22 @@ describe("Pass", () => {
     );
   });
 
-  it("should name the player who holds the phone", () => {
+  it("should name the player when they hold the phone", () => {
     renderAt(2);
     expect(screen.getByText("Caro")).toBeTruthy();
+  });
+
+  it("should close the next card when the phone moves on while one is held", () => {
+    const { rerender } = renderAt(0);
+    fireEvent.keyDown(
+      screen.getByLabelText("Mantené apretado para ver tu palabra"),
+      { key: " " },
+    );
+    expect(screen.queryByText("Pizza")).not.toBeNull();
+    rerender(pass(1));
+    expect(screen.queryByText("Pizza")).toBeNull();
+    expect(
+      screen.getByLabelText("Mantené apretado para ver tu palabra"),
+    ).toBeTruthy();
   });
 });

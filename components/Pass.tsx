@@ -17,7 +17,9 @@ export function Pass({ round, index, seen, onOpen, onNext, onExit }: Props) {
   if (!card) return null;
   const total = round.players.length;
   const next = round.players[index + 1];
-  const left = Math.min(total - index - 1, 3);
+  const left = total - index - 1;
+  // Thinner edges when more are left, so the deck shrinks from the first player.
+  const step = Math.min(9, 36 / Math.max(left, 1));
   return (
     <Screen
       top={
@@ -45,7 +47,7 @@ export function Pass({ round, index, seen, onOpen, onNext, onExit }: Props) {
             key={i}
             data-deck
             aria-hidden="true"
-            style={{ "--k": i + 1 } as CSSProperties}
+            style={{ "--k": i + 1, "--step": step } as CSSProperties}
             className="deck-card absolute inset-0 rounded-[1.75rem]"
           />
         ))}

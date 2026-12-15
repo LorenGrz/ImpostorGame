@@ -99,9 +99,8 @@ export function Screen({
   top: ReactNode;
   children: ReactNode;
 }) {
-  // overflow-x-clip: the used card flies past the edge without a sideways scroll.
   return (
-    <main className="screen-in mx-auto flex overflow-x-clip min-h-dvh w-full max-w-md flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+    <main className="screen-in mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
       <div className="flex h-12 items-center justify-between">{top}</div>
       <div className="flex flex-1 flex-col items-center justify-evenly gap-6">
         {children}

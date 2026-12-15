@@ -29,7 +29,7 @@ timer), sound. `used` holds `themeId:word` keys of words already played.
 
 ## Key flows
 
-- **Pass the phone**: `Pass` stays mounted across players; the cards left peek as a deck under the current one, the used card flies off face down (a decorative copy keyed per player, never the secret) and the next one rises from the deck. Pure CSS (`deck-card`, `fly-out`, `deal-in`, `name-in` in `globals.css`).
+- **Pass the phone**: `Pass` stays mounted across players; every card still to deal peeks as a deck under the current one (thinner edges when more are left), the used card flies off face down (a decorative copy keyed per player, never the secret) and the next one rises from the deck. Pure CSS (`deck-card`, `fly-out`, `deal-in`, `name-in` in `globals.css`).
 - **Reveal a card**: `HoldCard` shows the face only while a pointer (or Space/Enter) holds it; the
   first press marks the player as seen, which enables "Listo, pasale a …".
 - **Reorder players**: `PlayerList` drags a row from its handle with pointer events (fixed 60 px
