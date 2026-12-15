@@ -46,7 +46,7 @@ export function HoldCard({ card, hint, onOpen }: Props) {
         held
           ? "scale-[1.03] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.8)]"
           : "shadow-[0_12px_30px_-18px_rgba(0,0,0,0.9)]"
-      } ${held && card.kind === "impostor" ? "bg-coral" : "bg-paper"}`}
+      } ${!held ? "bg-paper" : card.kind === "impostor" ? "bg-coral" : "bg-sage"}`}
     >
       {held ? (
         <Face card={card} hint={hint} />
