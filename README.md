@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ImpostorGame
 
-## Getting Started
+El juego del impostor para jugar en grupo pasando **un solo celular**. Minimal, en español.
+Play it at https://lorengrz.github.io/ImpostorGame/
 
-First, run the development server:
+- **Setup en una pantalla**: jugadores (3 a 20, con nombre opcional, reordenables arrastrando desde
+  la manija o con las flechas), impostores (1 hasta menos de la mitad, o "Al azar" para que nadie sepa
+  cuántos hay), temáticas (14, más de mil palabras cotidianas), tipo de pista y minutos de debate.
+  Todo queda guardado en el celu.
+- **Pista del impostor**: sin pista, palabra relacionada, la temática, o una palabra parecida (el
+  impostor recibe otra palabra y no sabe que es impostor).
+- **Repartir**: "Pasale el celu a Ana" y la carta muestra la palabra solo mientras se la mantiene
+  apretada. El botón para pasar se habilita después de verla.
+- **Debate**: la app sortea quién empieza; timer con pausa y +30 s, vibración y sonido al final.
+  Votan señalando a la vez y se revela manteniendo apretado (un toque suelto no arruina la ronda).
+- **Revelar**: impostor(es), la palabra y lo que vio el impostor. "Otra ronda" saca otra palabra:
+  no se repite ninguna hasta agotar las temáticas elegidas.
+- **Instalable y offline**: botón en el setup (Android/Chrome abre el instalador; en iPhone muestra
+  los pasos de Safari). Después de la primera visita anda sin internet.
+
+## Stack
+
+Next.js 16 (App Router, static export), React 19, TypeScript, Tailwind CSS v4, Vitest + Testing
+Library, pnpm, GitHub Actions → GitHub Pages.
+
+## Commands
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev        # http://localhost:3000/ImpostorGame
+pnpm test       # Vitest 5 needs Node 22
+pnpm lint && pnpm typecheck && pnpm build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Architecture decisions
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Pure logic in `lib/` (round, deck, timer, players, storage, word bank) tested without React; UI in
+  `components/`, one screen per game phase driven by a discriminated union in `App`.
+- Client-only game: settings and used words live in localStorage, no backend (ADR 0003, 0006).
+- Hand-written service worker instead of a PWA plugin (ADR 0009).
+- Light git flow: PRs to `main`, every merge deploys (ADR 0008).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Lessons learned
 
-## Learn More
+- A static export cannot list its hashed files ahead of time, so the page hands the service worker
+  every file it already loaded: one visit is enough to play offline.
+- Hold-to-reveal needs `touch-action: none`, pointer capture and no context menu, or mobile browsers
+  start a text selection or a long-press menu.
 
-To learn more about Next.js, take a look at the following resources:
+## Next steps
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Keep the screen awake during the debate (Wake Lock API).
+- Custom word lists typed by the group.
