@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { buzz } from "@/lib/sound";
 import {
   addPlayer,
+  displayName,
   MAX_NAME,
   MAX_PLAYERS,
   MIN_PLAYERS,
@@ -58,7 +59,8 @@ export function PlayerList({ players, onChange, feedback }: Props) {
             >
               <button
                 type="button"
-                aria-label={`Mover a ${p.name.trim() || `Jugador ${i + 1}`}. Usá las flechas`}
+                data-handle={p.id}
+                aria-label={`Mover a ${displayName(p, i)}. Usá las flechas`}
                 className="grid h-full w-12 shrink-0 cursor-grab touch-none place-items-center text-chalk active:cursor-grabbing"
                 onPointerDown={(e) => {
                   e.currentTarget.setPointerCapture(e.pointerId);
@@ -93,6 +95,13 @@ export function PlayerList({ players, onChange, feedback }: Props) {
                   if (!dir || i + dir < 0 || i + dir > last) return;
                   e.preventDefault();
                   onChange(moveItem(players, i, i + dir));
+                  // Moving a focused node down blurs it; put focus back on the same handle.
+                  const id = String(p.id);
+                  requestAnimationFrame(() =>
+                    document
+                      .querySelector<HTMLElement>(`[data-handle="${id}"]`)
+                      ?.focus(),
+                  );
                 }}
               >
                 <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
@@ -122,7 +131,7 @@ export function PlayerList({ players, onChange, feedback }: Props) {
               />
               <button
                 type="button"
-                aria-label={`Sacar a ${p.name.trim() || `Jugador ${i + 1}`}`}
+                aria-label={`Sacar a ${displayName(p, i)}`}
                 disabled={players.length <= MIN_PLAYERS}
                 onClick={() => onChange(removePlayer(players, p.id))}
                 className="grid size-11 shrink-0 place-items-center rounded-xl text-2xl text-chalk transition-transform active:scale-90 disabled:opacity-25"
