@@ -67,7 +67,7 @@ function Face({ card, hint }: { card: Card; hint: HintMode }) {
         <span className="text-base text-night/60">Tu palabra</span>
         <span
           style={{ "--len": lenOf(card.word) } as CSSProperties}
-          className="text-[min(22cqi,calc(165cqi/var(--len)))] leading-[0.95] font-extrabold tracking-tight text-balance [font-stretch:80%]"
+          className="text-[min(24cqi,calc(190cqi/var(--len)))] leading-[0.95] font-extrabold tracking-tight text-balance [font-stretch:80%]"
         >
           {card.word}
         </span>

@@ -194,8 +194,8 @@ export function Setup({ settings: s, themes, onChange, onPlay }: Props) {
         </Section>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 bg-gradient-to-t from-night from-60% to-transparent px-5 pt-8 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-        <div className="mx-auto max-w-md">
+      <div className="fixed inset-x-0 bottom-0 bg-gradient-to-t from-night from-60% to-transparent pt-8 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <div className="mx-auto max-w-md px-5">
           <Button onClick={onPlay}>Jugar</Button>
         </div>
       </div>
