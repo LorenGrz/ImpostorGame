@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
-/** A button that fires only after being held for a moment, so a stray tap can't spoil the round. */
+export const HOLD_MS = 700;
+
+/** A button that fires only after being held for HOLD_MS, so a stray tap can't spoil the round. */
 export function HoldButton({
   label,
   onDone,
@@ -9,13 +11,23 @@ export function HoldButton({
   onDone: () => void;
 }) {
   const [held, setHeld] = useState(false);
-  const release = () => setHeld(false);
+  // The timer, not the fill animation, decides: reduced motion shortens the animation, never the hold.
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const press = () => {
+    if (held) return;
+    setHeld(true);
+    timer.current = setTimeout(onDone, HOLD_MS);
+  };
+  const release = () => {
+    clearTimeout(timer.current);
+    setHeld(false);
+  };
   return (
     <button
       type="button"
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);
-        setHeld(true);
+        press();
       }}
       onPointerUp={release}
       onPointerCancel={release}
@@ -23,7 +35,7 @@ export function HoldButton({
       onKeyDown={(e) => {
         if (e.key === " " || e.key === "Enter") {
           e.preventDefault();
-          setHeld(true);
+          press();
         }
       }}
       onKeyUp={release}
@@ -33,9 +45,9 @@ export function HoldButton({
     >
       <span
         aria-hidden
-        onTransitionEnd={() => held && onDone()}
-        className={`absolute inset-y-0 left-0 bg-coral ${
-          held ? "w-full transition-[width] duration-700 ease-linear" : "w-0"
+        style={{ transitionDuration: held ? `${HOLD_MS}ms` : "0ms" }}
+        className={`absolute inset-y-0 left-0 bg-coral transition-[width] ease-linear ${
+          held ? "w-full" : "w-0"
         }`}
       />
       <span
