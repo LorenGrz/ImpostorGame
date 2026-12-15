@@ -81,7 +81,7 @@ body {
   --depth: calc(var(--k) * var(--step));
   background: color-mix(
     in oklab,
-    var(--color-paper) max(8%, calc(70% - var(--depth) * 2%)),
+    var(--color-paper) max(14%, calc(70% - var(--depth) * 1.1%)),
     var(--color-night)
   );
   transform: translateY(calc(var(--depth) * 1px))
