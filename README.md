@@ -5,7 +5,7 @@ Play it at https://lorengrz.github.io/ImpostorGame/
 
 - **Setup en una pantalla**: jugadores (3 a 20, con nombre opcional, reordenables arrastrando desde
   la manija o con las flechas), impostores (1 hasta menos de la mitad, o "Al azar" para que nadie sepa
-  cuántos hay), temáticas (14, más de mil palabras cotidianas), tipo de pista y minutos de debate.
+  cuántos hay), temáticas (15, más de mil palabras cotidianas, incluida una de IT para programadores), tipo de pista y minutos de debate.
   Todo queda guardado en el celu.
 - **Pista del impostor**: sin pista, palabra relacionada, la temática, o una palabra parecida (el
   impostor recibe otra palabra y no sabe que es impostor).
