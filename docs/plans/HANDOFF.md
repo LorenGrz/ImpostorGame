@@ -12,7 +12,7 @@ Last updated: 2026-12-15
 
 <!-- One or two sentences: what's built/working right now, and what isn't yet. -->
 
-Freshly scaffolded, nothing built yet.
+First version built on `feat/impostor-game`: setup, pass-the-phone reveal, debate timer, reveal, word bank, PWA.
 
 ## Active plan
 

@@ -113,8 +113,10 @@ Mechanical rules live in `eslint.config.*`, `tsconfig*.json`, and `.github/workf
 
 - Pure logic lives in `lib/` (no React, fully unit-tested); UI in `components/`; `app/` only wires the page.
 - The game is client-only (`components/AppLoader.tsx` uses `dynamic(..., { ssr: false })`): it reads `localStorage` and random words on first render.
-- `useEffect` only for outside systems (the timer interval, the install prompt, the service worker).
-- localStorage is an untrusted boundary: `lib/storage.ts` `parseSettings` narrows it.
+- `useEffect` only for outside systems (the timer interval, the service worker registration); the install prompt uses `useSyncExternalStore` over `lib/install.ts`.
+- Secret-revealing controls (`HoldCard`, `HoldButton`) use pointer capture, `touch-action: none` and no context menu; keep that when touching them.
+- The word bank (`lib/words/`) is data: everyday words only, each with a `hint` and a `similar`; `words.test.ts` guards its integrity.
+- localStorage is an untrusted boundary: `lib/storage.ts` `parseSaved` narrows it.
 
 ## Documentation rules
 
