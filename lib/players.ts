@@ -12,12 +12,17 @@ export function moveItem<T>(list: readonly T[], from: number, to: number): T[] {
   return next;
 }
 
+/** The smallest "Jugador N" nobody uses yet, so default names never repeat. */
+function freeName(list: readonly Player[]): string {
+  const taken = new Set(list.map((p) => p.name.trim()));
+  let n = 1;
+  while (taken.has(`Jugador ${n}`)) n++;
+  return `Jugador ${n}`;
+}
+
 export const addPlayer = (list: readonly Player[]): Player[] => [
   ...list,
-  {
-    id: Math.max(0, ...list.map((p) => p.id)) + 1,
-    name: `Jugador ${list.length + 1}`,
-  },
+  { id: Math.max(0, ...list.map((p) => p.id)) + 1, name: freeName(list) },
 ];
 
 export const removePlayer = (list: readonly Player[], id: number): Player[] =>

@@ -15,12 +15,21 @@ describe("moveItem", () => {
 });
 
 describe("players", () => {
+  it("should never repeat a default name when a numbered player was removed", () => {
+    const list = addPlayer([
+      { id: 1, name: "Jugador 1" },
+      { id: 3, name: "Jugador 3" },
+      { id: 4, name: "Jugador 4" },
+    ]);
+    expect(list[3]).toEqual({ id: 5, name: "Jugador 2" });
+  });
+
   it("should add a player with a fresh id and a numbered name", () => {
     const list = addPlayer([
       { id: 4, name: "Ana" },
       { id: 1, name: "Beto" },
     ]);
-    expect(list[2]).toEqual({ id: 5, name: "Jugador 3" });
+    expect(list[2]).toEqual({ id: 5, name: "Jugador 1" });
   });
 
   it("should remove a player by id", () => {
