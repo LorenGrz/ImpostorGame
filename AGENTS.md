@@ -1,0 +1,157 @@
+# AGENTS.md
+
+Single source of truth for humans and AI agents (Codex, Cursor, Claude, others) working on **ImpostorGame**. If this file and the code disagree, the code wins - fix this file.
+
+## Documentation map (read this instead of the code)
+
+A new session should understand this project from these files alone, in this order:
+
+1. `AGENTS.md` (this file) - map, how we work, engineering standards.
+2. `.agents/CONTEXT.md` - current stack/architecture snapshot and repo facts.
+3. `docs/plans/HANDOFF.md` - current state and how to resume, read first if work is mid-flight.
+4. `docs/architecture.md` - overview, modules, data model, key flows, external services, env, deploy.
+5. `docs/decisions/` - ADRs: why a non-trivial trade-off was decided the way it was.
+6. `.scratch/<slug>/` - spec (`spec.md`) and tickets (`issues/NN-<slug>.md`) of the work in progress; local and gitignored, never committed.
+7. `docs/prompts.md` - every AI prompt the app sends (verbatim, where it lives, history and lessons). Only if the app calls an AI model.
+
+Read `.agents/CONTEXT.md` before exploring the code: it holds the current state.
+
+## Critical rules
+
+<!-- baseline:start -->
+
+Non-negotiable for every agent and model working in this repo (source: agents-config `baseline.md`):
+
+1. **Secrets**: never in the repo, logs or prompts. Keep `.env` ignored; assume the repo may be public.
+2. **Verify before "done"**: run the smallest check that covers the change (test, lint, typecheck, build) and report what ran and what did not.
+3. **Least privilege**: IAM, DB and tokens with minimum scope; production data read-only by default.
+4. **Safe git**: no force-push to shared branches, no destructive commands unless explicitly asked, never overwrite someone else's changes.
+5. **Critical decisions** (architecture, data, auth, deploy): ask, don't assume, and record them in an ADR.
+6. **Outbound actions** (push, publish, deploy, create remote repos): confirm first.
+7. **Org policy that replaces a base practice**: record it in a project ADR.
+
+<!-- baseline:end -->
+
+## Purpose
+
+Minimal mobile party game "El Impostor" (Spanish UI): one phone passed around, selectable themes, configurable hint, impostors, players and timer. Static site on GitHub Pages: https://lorengrz.github.io/ImpostorGame/
+
+## Stack
+
+- Next.js 16 (App Router, `output: "export"`, `basePath: "/ImpostorGame"`), React 19, TypeScript, Tailwind v4
+- Vitest 5 + Testing Library (jsdom) - needs Node 22 (CI); on Node 20 run `npx -p node@22 node node_modules/vitest/vitest.mjs run`
+- Package manager: pnpm
+
+## Commands
+
+| Command             | Purpose                                      |
+| ------------------- | -------------------------------------------- |
+| `pnpm dev`          | Run the app at `localhost:3000/ImpostorGame` |
+| `pnpm test`         | Run the test suite                           |
+| `pnpm lint`         | Lint (`--max-warnings 0` in CI)              |
+| `pnpm typecheck`    | Type-check without emitting                  |
+| `pnpm format`       | Auto-format                                  |
+| `pnpm format:check` | Check formatting without writing             |
+| `pnpm build`        | Static export to `out/`                      |
+
+<!-- agents-index:start -->
+
+## Skills and commands by keyword
+
+Before implementing, read the skill for what you are touching.
+
+| When                                                   | Use              |
+| ------------------------------------------------------ | ---------------- |
+| Build a page, screen or component from a design        | `ui-builder`     |
+| Review UI that was built (a11y, responsive, dark mode) | `ui-review`      |
+| Write or complete unit tests for components and hooks  | `vitest-rtl`     |
+| Run or screenshot the app, smoke-test a change         | `run-app`        |
+| Group my changes into commits                          | `/smart-commit`  |
+| Write the PR description                               | `/pr-message`    |
+| Commit, push and open the PR                           | `/ship-pr`       |
+| Summarize the session to resume later                  | `/smart-compact` |
+
+<!-- agents-index:end -->
+
+## How we work
+
+1. Big `feat`/`refactor` work (several modules or a design decision): `grilling` interview -> spec or plan in `.scratch/<slug>/`. Small changes go straight to step 2 (they still ship with tests).
+2. `fix` work: `diagnosing-bugs` first.
+3. Branch from `main`: `git checkout -b feat|fix|refactor/<slug> origin/main`, test first, atomic Conventional Commits.
+4. Review (Standards and Spec), push the branch, `gh pr create --base main`, wait for CI, merge with a merge commit, delete the branch.
+5. Every merge to `main` deploys to GitHub Pages (`.github/workflows/deploy.yml`).
+
+### Workflow contract (where each rule is enforced)
+
+Light flow (ADR 0008): no `dev` branch, no Project board. Changing a rule below means updating every row in the same PR, plus an ADR.
+
+| Rule                                      | Documented         | Enforced by                                                   |
+| ----------------------------------------- | ------------------ | ------------------------------------------------------------- |
+| No direct commits/pushes to `main`        | this section       | `.claude/hooks/guard-branch.sh`, `.githooks/pre-push`         |
+| PR to `main`, merge commit, delete branch | this section       | manual (`gh pr merge --merge --delete-branch`)                |
+| Conventional Commit PR titles             | this section       | `.github/workflows/pr-title.yml`                              |
+| Lint/typecheck/test/build must pass       | Definition of done | `.github/workflows/ci.yml`                                    |
+| Deploy on merge to `main`                 | this section       | `.github/workflows/deploy.yml` (Pages source: GitHub Actions) |
+
+GitHub-side settings (Pages source, merge strategy) are not in the repo: change them with `gh` and record the change in an ADR. CI warns (`scripts/docs-check.sh`) when a PR touches an enforcement file without touching `AGENTS.md`.
+
+## Engineering standards
+
+Mechanical rules live in `eslint.config.*`, `tsconfig*.json`, and `.github/workflows/ci.yml` - this section is what no linter catches.
+
+- **TypeScript**: strict mode, no `any` (`unknown` + narrow at untrusted boundaries); discriminated unions for state/result variants; keep DTOs separate from domain types. Deeper: `typescript-code-quality`.
+- **Validation**: validate every external input (HTTP, env, storage, third-party) at the boundary before it reaches business logic; never trust a shared type as runtime validation.
+- **Errors**: typed result objects or domain-specific error classes; preserve cause when wrapping; never leak stack traces or internals through a public API.
+- **API contracts**: request/response DTOs at the boundary, consistent machine-readable error shapes, backward-compatible changes. Deeper: `api-contract-design`.
+- **Persistence**: repositories persist/retrieve only, no business decisions; migrations for schema changes; transaction boundaries in the application layer, never spanning an external call. Deeper: `database-persistence-patterns`.
+- **Security & secrets**: every repo here is public - never commit `.env`, keys, or credentials; read secrets from env vars; authorize from the authenticated principal server-side, never a client-supplied id. Deeper: `auth-security-basics`.
+- **LLM-facing code** (only if this app sends untrusted text to an LLM): separate instructions from data, validate model output against a schema, least-privilege tools, human approval for high-risk actions. Deeper: `prompt-injection-defense`.
+- **Testing**: behavior over implementation, name by `should <expected> when <condition>`, mock at the boundary, cover happy path + edge cases + errors. Deeper: `unit-test-generator` to write, `execute-test-suite` to run and fix.
+- **Commits**: Conventional Commits (`type(scope): subject`), one logical change per commit. Deeper: `conventional-commit-generator`.
+
+## Stack conventions
+
+- Pure logic lives in `lib/` (no React, fully unit-tested); UI in `components/`; `app/` only wires the page.
+- The game is client-only (`components/AppLoader.tsx` uses `dynamic(..., { ssr: false })`): it reads `localStorage` and random words on first render.
+- `useEffect` only for outside systems (the timer interval, the install prompt, the service worker).
+- localStorage is an untrusted boundary: `lib/storage.ts` `parseSettings` narrows it.
+
+## Documentation rules
+
+- Spec and tickets live in `.scratch/<slug>/` (gitignored, never committed) only while the work runs: it is the issue tracker of mattpocock-skills (`spec.md`, `issues/NN-<slug>.md` with `Status:` and `Blocked by:` lines; there is no Project board, ADR 0008). Copy an approved plan (a Claude plan-mode plan lives in `~/.claude/plans`) into `.scratch/<slug>/plan.md` before implementing (`spec.md` is only `to-spec`'s). What must outlive them goes to an ADR before the PR that finishes the work.
+- If the app sends prompts to an AI model, every prompt lives in `docs/prompts.md`: a verbatim copy, the file/function that owns it (the code stays the source of truth), and a short history of what was tried and why it changed. Update it in the same PR as any prompt change.
+- Any decision with a real trade-off (architecture, a hard-to-reverse library/service choice, data model, security trade-off) gets a new ADR in `docs/decisions/` - copy `docs/decisions/0000-template.md`.
+- When work pauses mid-flight, update `docs/plans/HANDOFF.md` before stopping, not after.
+- A PR that changes architecture, env vars, commands, or deploy updates `AGENTS.md`, `.agents/CONTEXT.md`, and `docs/architecture.md` in the same PR.
+- Keep this file short (~150 lines max) - details belong in `docs/`.
+
+## Definition of done
+
+- [ ] `pnpm lint` passes with `--max-warnings 0`
+- [ ] `pnpm typecheck` passes
+- [ ] `pnpm test` passes, and new behavior shipped with a test
+- [ ] `pnpm build` passes
+- [ ] `AGENTS.md` / `.agents/CONTEXT.md` / `docs/architecture.md` updated if stack, scripts, or architecture changed
+- [ ] No secrets, keys, or credentials in the diff
+
+## Known issues
+
+- None yet.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "name": "ImpostorGame",
+  "org": null,
+  "stacks": ["next"],
+  "extras": [],
+  "decisions": [
+    {
+      "key": "frontend-style",
+      "title": "Frontend architecture",
+      "value": "simple",
+      "why": "A single-device party game with a few screens: pure logic in lib, UI in components.",
+      "alternatives": [
+        "feature-sliced: more structure than a few screens need"
+      ],
+      "source": "user"
+    },
+    {
+      "key": "data",
+      "title": "Data and persistence",
+      "value": "localStorage only",
+      "why": "Settings, player names and used words are per phone; no backend on a static site.",
+      "alternatives": [
+        "a backend with rooms: the game is played passing one phone"
+      ],
+      "source": "user"
+    },
+    {
+      "key": "auth",
+      "title": "Auth strategy",
+      "value": "none",
+      "why": "No accounts; everything is local to the browser.",
+      "alternatives": [],
+      "source": "user"
+    },
+    {
+      "key": "testing",
+      "title": "Testing",
+      "value": "Vitest unit tests for round setup, deck, timer, storage and the word bank; component tests for the hold card and player reorder; manual mobile browser check",
+      "why": "The rules that can break silently are pure and cheap to test.",
+      "alternatives": ["Playwright e2e: more setup than this game needs now"],
+      "source": "user"
+    },
+    {
+      "key": "deploy",
+      "title": "Deploy target",
+      "value": "GitHub Pages via Actions, Next.js static export with basePath /ImpostorGame, public repo",
+      "why": "Free hosting; Pages on the free plan requires a public repo.",
+      "alternatives": [
+        "Vercel: not requested",
+        "private repo: needs GitHub Pro"
+      ],
+      "source": "user"
+    },
+    {
+      "key": "sdd",
+      "title": "Specs before features",
+      "value": "light",
+      "why": "Only big features get a spec; small changes go straight to implementation.",
+      "alternatives": ["required", "off"],
+      "source": "user"
+    }
+  ],
+  "pending": []
+}
