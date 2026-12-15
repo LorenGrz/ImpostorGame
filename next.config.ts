@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
+import { BASE } from "./lib/base";
 
 const nextConfig: NextConfig = {
-  // Static export for GitHub Pages, served under /ImpostorGame.
+  // Static export for GitHub Pages, served under BASE.
   output: "export",
-  basePath: "/ImpostorGame",
+  basePath: BASE,
   images: { unoptimized: true },
   turbopack: {
     rules: {
