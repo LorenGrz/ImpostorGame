@@ -1,0 +1,93 @@
+import type { ButtonHTMLAttributes, ReactNode } from "react";
+
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "quiet";
+};
+
+/** The one button pair: paper on night for the main action, an outline for the rest. */
+export function Button({
+  variant = "primary",
+  className = "",
+  ...props
+}: ButtonProps) {
+  const look =
+    variant === "primary"
+      ? "bg-paper text-night disabled:bg-line disabled:text-chalk"
+      : "border border-line text-paper disabled:text-chalk/50";
+  return (
+    <button
+      type="button"
+      className={`h-14 w-full rounded-2xl px-5 text-lg font-semibold transition-transform duration-150 active:scale-[0.98] disabled:active:scale-100 ${look} ${className}`}
+      {...props}
+    />
+  );
+}
+
+export function Section({
+  title,
+  aside,
+  children,
+}: {
+  title: string;
+  aside?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-xl font-bold">{title}</h2>
+        {aside && <span className="text-sm text-chalk">{aside}</span>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+type StepperProps = {
+  label: string;
+  value: ReactNode;
+  onDown: () => void;
+  onUp: () => void;
+  canDown: boolean;
+  canUp: boolean;
+};
+
+export function Stepper({
+  label,
+  value,
+  onDown,
+  onUp,
+  canDown,
+  canUp,
+}: StepperProps) {
+  const step =
+    "grid size-12 place-items-center rounded-xl bg-table text-2xl font-medium transition-transform active:scale-95 disabled:opacity-30 disabled:active:scale-100";
+  return (
+    <div className="flex items-center gap-3">
+      <button
+        type="button"
+        className={step}
+        onClick={onDown}
+        disabled={!canDown}
+        aria-label={`Menos ${label}`}
+      >
+        −
+      </button>
+      <output
+        aria-label={label}
+        className="min-w-24 text-center text-2xl font-bold tabular-nums"
+      >
+        {value}
+      </output>
+      <button
+        type="button"
+        className={step}
+        onClick={onUp}
+        disabled={!canUp}
+        aria-label={`Más ${label}`}
+      >
+        +
+      </button>
+    </div>
+  );
+}
