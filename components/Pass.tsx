@@ -1,6 +1,6 @@
 import type { Round } from "@/lib/round";
 import { HoldCard } from "./HoldCard";
-import { Button } from "./ui";
+import { Button, ExitButton, Screen } from "./ui";
 
 type Props = {
   round: Round;
@@ -42,34 +42,5 @@ export function Pass({ round, index, seen, onOpen, onNext, onExit }: Props) {
             : "Listo, a debatir"}
       </Button>
     </Screen>
-  );
-}
-
-export function Screen({
-  top,
-  children,
-}: {
-  top: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <main className="screen-in mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-      <div className="flex h-12 items-center justify-between">{top}</div>
-      <div className="flex flex-1 flex-col items-center justify-evenly gap-6">
-        {children}
-      </div>
-    </main>
-  );
-}
-
-export function ExitButton({ onExit }: { onExit: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onExit}
-      className="-ml-3 h-11 rounded-xl px-3 text-chalk transition-transform active:scale-95"
-    >
-      Salir
-    </button>
   );
 }

@@ -3,7 +3,7 @@ import type { Round } from "@/lib/round";
 import { buzz, play } from "@/lib/sound";
 import { addTime, left, pause, resume, type Timer } from "@/lib/timer";
 import { HoldButton } from "./HoldButton";
-import { ExitButton, Screen } from "./Pass";
+import { ExitButton, Screen } from "./ui";
 
 type Props = {
   round: Round;

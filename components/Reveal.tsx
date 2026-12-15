@@ -1,13 +1,12 @@
 import type { CSSProperties } from "react";
 import type { Round } from "@/lib/round";
-import { Screen } from "./Pass";
-import { Button } from "./ui";
+import { Button, Screen } from "./ui";
 
 type Props = { round: Round; onAgain: () => void; onSettings: () => void };
 
 export function Reveal({ round, onAgain, onSettings }: Props) {
   const many = round.impostors.length > 1;
-  const after = round.impostors.length;
+  const staggerBase = round.impostors.length;
   return (
     <Screen top={null}>
       <div className="flex flex-col items-center gap-3 text-center">
@@ -26,7 +25,7 @@ export function Reveal({ round, onAgain, onSettings }: Props) {
       </div>
 
       <dl
-        style={{ "--i": after + 2 } as CSSProperties}
+        style={{ "--i": staggerBase + 2 } as CSSProperties}
         className="land grid w-full grid-cols-2 gap-2 text-center"
       >
         <Fact
@@ -46,7 +45,7 @@ export function Reveal({ round, onAgain, onSettings }: Props) {
       </dl>
 
       <div
-        style={{ "--i": after + 3 } as CSSProperties}
+        style={{ "--i": staggerBase + 3 } as CSSProperties}
         className="land flex w-full flex-col gap-3"
       >
         <Button onClick={onAgain}>Otra ronda</Button>
