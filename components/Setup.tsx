@@ -109,11 +109,7 @@ export function Setup({ settings: s, themes, onChange, onPlay }: Props) {
             <button
               type="button"
               aria-pressed={all}
-              onClick={() =>
-                set({
-                  themes: themes.slice(0, all ? 1 : undefined).map((t) => t.id),
-                })
-              }
+              onClick={() => set({ themes: themes.map((t) => t.id) })}
               className={chip(all)}
             >
               Todas
@@ -122,7 +118,7 @@ export function Setup({ settings: s, themes, onChange, onPlay }: Props) {
               <button
                 key={t.id}
                 type="button"
-                aria-pressed={!all && s.themes.includes(t.id)}
+                aria-pressed={s.themes.includes(t.id)}
                 onClick={() =>
                   all ? set({ themes: [t.id] }) : toggleTheme(t.id)
                 }

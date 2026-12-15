@@ -1,0 +1,74 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { defaultSettings, type Settings } from "@/lib/storage";
+import type { Theme } from "@/lib/words/types";
+import { Setup } from "./Setup";
+
+const theme = (id: string): Theme => ({
+  id,
+  name: id.toUpperCase(),
+  entries: [],
+});
+const themes = [theme("a"), theme("b"), theme("c")];
+const base = defaultSettings(themes.map((t) => t.id));
+
+beforeAll(() => {
+  window.matchMedia = () => ({ matches: false }) as MediaQueryList;
+});
+afterEach(cleanup);
+
+const renderSetup = (settings: Settings = base) => {
+  const onChange = vi.fn<(s: Settings) => void>();
+  render(
+    <Setup
+      settings={settings}
+      themes={themes}
+      onChange={onChange}
+      onPlay={() => {}}
+    />,
+  );
+  return onChange;
+};
+
+describe("Setup", () => {
+  it("should pick only one theme when tapped while all are on, then toggle it", () => {
+    const onChange = renderSetup();
+    fireEvent.click(screen.getByRole("button", { name: "B" }));
+    expect(onChange).toHaveBeenLastCalledWith({ ...base, themes: ["b"] });
+  });
+
+  it("should keep at least one theme and turn every theme on with Todas", () => {
+    const one = { ...base, themes: ["b"] };
+    const onChange = renderSetup(one);
+    fireEvent.click(screen.getByRole("button", { name: "B" }));
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Todas" }));
+    expect(onChange).toHaveBeenLastCalledWith({
+      ...one,
+      themes: ["a", "b", "c"],
+    });
+  });
+
+  it("should hide the impostor count when Al azar is on", () => {
+    const onChange = renderSetup();
+    fireEvent.click(screen.getByRole("button", { name: "Al azar" }));
+    expect(onChange).toHaveBeenLastCalledWith({ ...base, impostors: "random" });
+    cleanup();
+    renderSetup({ ...base, impostors: "random" });
+    expect(screen.getByLabelText("impostores").textContent).toBe("?");
+    expect(screen.getByLabelText("Más impostores")).toHaveProperty(
+      "disabled",
+      true,
+    );
+  });
+
+  it("should go from one minute down to no timer", () => {
+    const onChange = renderSetup({ ...base, minutes: 1 });
+    fireEvent.click(screen.getByLabelText("Menos minutos"));
+    expect(onChange).toHaveBeenLastCalledWith({ ...base, minutes: 1 - 1 });
+    cleanup();
+    renderSetup({ ...base, minutes: 0 });
+    expect(screen.getByLabelText("minutos").textContent).toBe("Sin timer");
+  });
+});
