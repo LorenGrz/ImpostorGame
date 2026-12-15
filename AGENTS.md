@@ -116,7 +116,7 @@ Mechanical rules live in `eslint.config.*`, `tsconfig*.json`, and `.github/workf
 - `useEffect` only for outside systems (the timer interval, the service worker registration); the install prompt uses `useSyncExternalStore` over `lib/install.ts`.
 - Secret-revealing controls (`HoldCard`, `HoldButton`) use pointer capture, `touch-action: none` and no context menu; keep that when touching them.
 - The word bank (`lib/words/`) is data: everyday words only, each with a `hint` and a `similar`; `words.test.ts` guards its integrity.
-- localStorage is an untrusted boundary: `lib/storage.ts` `parseSettings` narrows it.
+- localStorage is an untrusted boundary: `lib/storage.ts` `parseSaved` narrows it.
 
 ## Documentation rules
 
