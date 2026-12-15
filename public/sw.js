@@ -35,10 +35,14 @@ self.addEventListener("message", (e) => {
   );
 });
 
-const keep = (req, res) => {
+const keep = async (req, res) => {
   if (res.ok) {
     const copy = res.clone();
-    caches.open(CACHE).then((c) => c.put(req, copy));
+    // A full cache must not cost the player the response.
+    await caches
+      .open(CACHE)
+      .then((c) => c.put(req, copy))
+      .catch(() => {});
   }
   return res;
 };
