@@ -9,8 +9,8 @@ const allEntries = themes.flatMap((theme) =>
 );
 
 describe("themes", () => {
-  it("should have 14 themes when the bank is loaded", () => {
-    expect(themes).toHaveLength(14);
+  it("should have 15 themes when the bank is loaded", () => {
+    expect(themes).toHaveLength(15);
   });
 
   it("should have unique ids and non-empty names when listing themes", () => {
