@@ -10,6 +10,7 @@ import { lugares } from "./lugares";
 import { musica } from "./musica";
 import { paises } from "./paises";
 import { peliculas } from "./peliculas";
+import { picante } from "./picante";
 import { profesiones } from "./profesiones";
 import { ropa } from "./ropa";
 import { transporte } from "./transporte";
@@ -33,4 +34,5 @@ export const themes: readonly Theme[] = [
   cuerpo,
   argentina,
   it,
+  picante,
 ];

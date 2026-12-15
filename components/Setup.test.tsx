@@ -58,6 +58,47 @@ describe("Setup", () => {
     expect(some).toHaveBeenLastCalledWith({ ...base, themes: ["a", "b", "c"] });
   });
 
+  it("should keep an adult theme out of Todas and let the group opt in", () => {
+    const adult: Theme = { ...theme("x"), name: "Picante +18", adult: true };
+    const withAdult = [...themes, adult];
+    const onChange = vi.fn<(s: Settings) => void>();
+    render(
+      <Setup
+        settings={base}
+        themes={withAdult}
+        onChange={onChange}
+        onPlay={() => {}}
+      />,
+    );
+    const picante = screen.getByRole("button", { name: "Picante +18" });
+    expect(picante.getAttribute("aria-pressed")).toBe("false");
+    expect(
+      screen
+        .getByRole("button", { name: "Todas" })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+    fireEvent.click(picante);
+    expect(onChange).toHaveBeenLastCalledWith({
+      ...base,
+      themes: ["a", "b", "c", "x"],
+    });
+  });
+
+  it("should leave an opted-in adult theme alone when Todas turns off", () => {
+    const adult: Theme = { ...theme("x"), adult: true };
+    const onChange = vi.fn<(s: Settings) => void>();
+    render(
+      <Setup
+        settings={{ ...base, themes: ["a", "b", "c", "x"] }}
+        themes={[...themes, adult]}
+        onChange={onChange}
+        onPlay={() => {}}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Todas" }));
+    expect(onChange).toHaveBeenLastCalledWith({ ...base, themes: ["x"] });
+  });
+
   it("should hide the impostor count when Al azar is on", () => {
     const onChange = renderSetup();
     fireEvent.click(screen.getByRole("button", { name: "Al azar" }));
