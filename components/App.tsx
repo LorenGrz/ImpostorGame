@@ -67,7 +67,6 @@ export function App() {
       const { round, index } = screen;
       return (
         <Pass
-          key={index}
           round={round}
           index={index}
           seen={screen.seen}
