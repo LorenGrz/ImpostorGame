@@ -18,8 +18,9 @@ export function Pass({ round, index, seen, onOpen, onNext, onExit }: Props) {
   const total = round.players.length;
   const next = round.players[index + 1];
   const left = total - index - 1;
-  // Thinner edges when more are left, so the deck shrinks from the first player.
-  const step = Math.min(9, 36 / Math.max(left, 1));
+  // The deck gets shallower with every pass; with many left the edges get thinner.
+  const depth = Math.min(9 * left, 12 + 2 * left);
+  const step = depth / Math.max(left, 1);
   return (
     <Screen
       top={

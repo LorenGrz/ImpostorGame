@@ -44,7 +44,7 @@ describe("Pass", () => {
     expect(container.querySelector("[data-used-card]")).toBeNull();
   });
 
-  it("should stack every card still to deal when the deck shrinks", () => {
+  it("should stack one card per player still to come when the phone is at any player", () => {
     expect(renderAt(0).container.querySelectorAll("[data-deck]")).toHaveLength(
       5,
     );
