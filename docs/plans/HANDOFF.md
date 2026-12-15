@@ -12,7 +12,7 @@ Last updated: 2026-12-15
 
 <!-- One or two sentences: what's built/working right now, and what isn't yet. -->
 
-First version built on `feat/impostor-game`: setup, pass-the-phone reveal, debate timer, reveal, word bank, PWA.
+Live on `main` and GitHub Pages (https://lorengrz.github.io/ImpostorGame/) since PR #1: setup, pass-the-phone reveal, debate timer, reveal, 16 themes (Picante +18 opt-in), PWA.
 
 ## Active plan
 

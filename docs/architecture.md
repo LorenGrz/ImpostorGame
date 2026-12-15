@@ -9,7 +9,7 @@ screen, a discriminated union: `setup` → `pass` (one per player) → `discuss`
 
 ## Modules / boundaries
 
-- `lib/words/`: the word bank, one file per theme (`Theme { id, name, entries }`, `Entry { word, hint, similar }`), `index.ts` lists them.
+- `lib/words/`: the word bank, one file per theme (`Theme { id, name, entries, adult? }`, `Entry { word, hint, similar }`), `index.ts` lists them. Adult themes (Picante +18) are opt-in: off by default and outside "Todas" (ADR 0010).
 - `lib/deck.ts`: `draw` picks an unused word from the chosen themes; when they run out, only those themes start over.
 - `lib/round.ts`: `createRound` picks distinct impostors and a starter (any player) and builds each player's card for the hint mode (`none`, `related`, `category`, `similar`, where the impostor gets a decoy word card). `maxImpostors(n) = ceil(n/2) - 1`, min 1. RNG injected.
 - `lib/timer.ts`: countdown as data (`endsAt` while running, `left` while paused), pause/resume/+30 s.
