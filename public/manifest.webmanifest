@@ -1,0 +1,35 @@
+{
+  "name": "Impostor",
+  "short_name": "Impostor",
+  "description": "El juego del impostor para jugar pasando un solo celular.",
+  "lang": "es",
+  "start_url": "/ImpostorGame/",
+  "scope": "/ImpostorGame/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#17130f",
+  "theme_color": "#17130f",
+  "icons": [
+    {
+      "src": "/ImpostorGame/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/ImpostorGame/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/ImpostorGame/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/ImpostorGame/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
