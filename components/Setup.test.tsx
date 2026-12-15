@@ -84,6 +84,18 @@ describe("Setup", () => {
     });
   });
 
+  it("should count only the regular themes when an adult one is on", () => {
+    render(
+      <Setup
+        settings={{ ...base, themes: ["a", "b", "c", "x"] }}
+        themes={[...themes, { ...theme("x"), adult: true }]}
+        onChange={() => {}}
+        onPlay={() => {}}
+      />,
+    );
+    expect(screen.getByText("3 de 3")).toBeTruthy();
+  });
+
   it("should leave an opted-in adult theme alone when Todas turns off", () => {
     const adult: Theme = { ...theme("x"), adult: true };
     const onChange = vi.fn<(s: Settings) => void>();

@@ -24,7 +24,7 @@ screen, a discriminated union: `setup` → `pass` (one per player) → `discuss`
 ## Data model
 
 localStorage key `impostor:v1`: `{ settings: Settings, used: string[] }`. `Settings` = players
-(`{ id, name }[]`, 3-20), impostors (number or `"random"`), theme ids (empty while choosing; "Jugar" needs one, and an empty list loads as all), hint mode, minutes (0 = no
+(`{ id, name }[]`, 3-20), impostors (number or `"random"`), theme ids (empty while choosing; "Jugar" needs one, and an empty list loads as the non-adult themes), hint mode, minutes (0 = no
 timer), sound. `used` holds `themeId:word` keys of words already played.
 
 ## Key flows
