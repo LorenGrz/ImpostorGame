@@ -16,7 +16,7 @@ See AGENTS.md for the full table (dev/test/lint/typecheck/format/format:check).
 
 ## Architecture
 
-- `lib/round.ts` (`createRound`: impostors, cards per hint mode, starter; `maxImpostors`), `lib/deck.ts` (`draw` without repeats per theme), `lib/timer.ts`, `lib/players.ts` (`moveItem`, add/remove), `lib/storage.ts` (`parseSaved` validates localStorage `impostor:v1`), `lib/install.ts` (install prompt, iOS check, SW registration), `lib/sound.ts`, `lib/words/` (15 themes, the last one IT).
+- `lib/round.ts` (`createRound`: impostors, cards per hint mode, starter; `maxImpostors`), `lib/deck.ts` (`draw` without repeats per theme), `lib/timer.ts`, `lib/players.ts` (`moveItem`, add/remove, `resolveNames`: unique shown names), `lib/storage.ts` (`parseSaved` validates localStorage `impostor:v1`), `lib/install.ts` (install prompt, iOS check, SW registration), `lib/sound.ts`, `lib/words/` (15 themes, the last one IT).
 - `components/App.tsx`: screen union `setup | pass | discuss | reveal`; `Setup` (+ `PlayerList` drag reorder), `Pass` + `HoldCard`, `Discuss` (timer ring, `HoldButton`), `Reveal`.
 - `public/sw.js` + `manifest.webmanifest`: installable and offline (ADR 0009).
 

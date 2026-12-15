@@ -13,7 +13,7 @@ screen, a discriminated union: `setup` → `pass` (one per player) → `discuss`
 - `lib/deck.ts`: `draw` picks an unused word from the chosen themes; when they run out, only those themes start over.
 - `lib/round.ts`: `createRound` picks distinct impostors and a starter (any player) and builds each player's card for the hint mode (`none`, `related`, `category`, `similar`, where the impostor gets a decoy word card). `maxImpostors(n) = ceil(n/2) - 1`, min 1. RNG injected.
 - `lib/timer.ts`: countdown as data (`endsAt` while running, `left` while paused), pause/resume/+30 s.
-- `lib/players.ts`: `moveItem`, `addPlayer`, `removePlayer`, `displayName` (blank name → "Jugador N").
+- `lib/players.ts`: `moveItem`, `addPlayer`, `removePlayer`, and `resolveNames`, the only place that decides the names shown (blank → lowest free "Jugador N", a repeated typed name gets " 2"): the list, the cards and the reveal all use it, so two players never show the same name.
 - `lib/storage.ts`: localStorage, validated on read by `parseSaved`.
 - `lib/install.ts`: `beforeinstallprompt` store, iOS check, service worker registration.
 - `lib/sound.ts`: WebAudio cues and vibration.
@@ -24,7 +24,7 @@ screen, a discriminated union: `setup` → `pass` (one per player) → `discuss`
 ## Data model
 
 localStorage key `impostor:v1`: `{ settings: Settings, used: string[] }`. `Settings` = players
-(`{ id, name }[]`, 3-20), impostors (number or `"random"`), theme ids, hint mode, minutes (0 = no
+(`{ id, name }[]`, 3-20), impostors (number or `"random"`), theme ids (empty while choosing; "Jugar" needs one, and an empty list loads as all), hint mode, minutes (0 = no
 timer), sound. `used` holds `themeId:word` keys of words already played.
 
 ## Key flows
