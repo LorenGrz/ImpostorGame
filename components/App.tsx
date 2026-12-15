@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { draw } from "@/lib/deck";
 import { registerServiceWorker } from "@/lib/install";
-import { displayName } from "@/lib/players";
+import { resolveNames } from "@/lib/players";
 import { createRound, type Round } from "@/lib/round";
 import { buzz, play } from "@/lib/sound";
 import { load, save, type Saved, type Settings } from "@/lib/storage";
@@ -37,9 +37,10 @@ export function App() {
 
   const startRound = () => {
     const chosen = themes.filter((t) => settings.themes.includes(t.id));
+    if (chosen.length === 0) return;
     const d = draw(chosen, saved.used, Math.random);
     const round = createRound(
-      { ...settings, players: settings.players.map(displayName) },
+      { ...settings, players: resolveNames(settings.players) },
       d.entry,
       d.theme,
       Math.random,

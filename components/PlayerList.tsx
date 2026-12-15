@@ -2,12 +2,12 @@ import { useRef, useState } from "react";
 import { buzz } from "@/lib/sound";
 import {
   addPlayer,
-  displayName,
   MAX_NAME,
   MAX_PLAYERS,
   MIN_PLAYERS,
   moveItem,
   removePlayer,
+  resolveNames,
   type Player,
 } from "@/lib/players";
 
@@ -27,6 +27,7 @@ export function PlayerList({ players, onChange, feedback }: Props) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const start = useRef({ y: 0, scroll: 0 });
   const last = players.length - 1;
+  const shown = resolveNames(players);
   const to = drag
     ? Math.min(last, Math.max(0, drag.from + Math.round(drag.dy / ROW)))
     : -1;
@@ -60,7 +61,7 @@ export function PlayerList({ players, onChange, feedback }: Props) {
               <button
                 type="button"
                 data-handle={p.id}
-                aria-label={`Mover a ${displayName(p, i)}. Usá las flechas`}
+                aria-label={`Mover a ${shown[i] ?? ""}. Usá las flechas`}
                 className="grid h-full w-12 shrink-0 cursor-grab touch-none place-items-center text-chalk active:cursor-grabbing"
                 onPointerDown={(e) => {
                   e.currentTarget.setPointerCapture(e.pointerId);
@@ -121,7 +122,7 @@ export function PlayerList({ players, onChange, feedback }: Props) {
               <input
                 value={p.name}
                 maxLength={MAX_NAME}
-                placeholder={`Jugador ${i + 1}`}
+                placeholder={shown[i]}
                 aria-label={`Nombre del jugador ${i + 1}`}
                 enterKeyHint="done"
                 autoComplete="off"
@@ -131,7 +132,7 @@ export function PlayerList({ players, onChange, feedback }: Props) {
               />
               <button
                 type="button"
-                aria-label={`Sacar a ${displayName(p, i)}`}
+                aria-label={`Sacar a ${shown[i] ?? ""}`}
                 disabled={players.length <= MIN_PLAYERS}
                 onClick={() => onChange(removePlayer(players, p.id))}
                 className="grid size-11 shrink-0 place-items-center rounded-xl text-2xl text-chalk transition-transform active:scale-90 disabled:opacity-25"

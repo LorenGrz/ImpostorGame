@@ -12,21 +12,37 @@ export function moveItem<T>(list: readonly T[], from: number, to: number): T[] {
   return next;
 }
 
-/** The smallest "Jugador N" nobody uses yet, so default names never repeat. */
-function freeName(list: readonly Player[]): string {
-  const taken = new Set(list.map((p) => p.name.trim()));
+const key = (name: string) => name.toLocaleLowerCase("es");
+
+/**
+ * The one place that decides the names shown in the game: typed names are kept (a repeated one gets
+ * " 2", " 3"…), blank ones take the lowest free "Jugador N". No two players ever show the same name.
+ */
+export function resolveNames(players: readonly Player[]): string[] {
+  const taken = new Set<string>();
+  const typed = players.map((p) => {
+    const base = p.name.trim();
+    if (!base) return null;
+    let name = base;
+    for (let k = 2; taken.has(key(name)); k++) name = `${base} ${k}`;
+    taken.add(key(name));
+    return name;
+  });
   let n = 1;
-  while (taken.has(`Jugador ${n}`)) n++;
-  return `Jugador ${n}`;
+  return typed.map((name) => {
+    if (name !== null) return name;
+    while (taken.has(key(`Jugador ${n}`))) n++;
+    taken.add(key(`Jugador ${n}`));
+    return `Jugador ${n}`;
+  });
 }
 
-export const addPlayer = (list: readonly Player[]): Player[] => [
-  ...list,
-  { id: Math.max(0, ...list.map((p) => p.id)) + 1, name: freeName(list) },
-];
+/** Adds a player named after the next free "Jugador N", counting the names shown, not just the stored ones. */
+export function addPlayer(list: readonly Player[]): Player[] {
+  const id = Math.max(0, ...list.map((p) => p.id)) + 1;
+  const names = resolveNames([...list, { id, name: "" }]);
+  return [...list, { id, name: names[names.length - 1] ?? "" }];
+}
 
 export const removePlayer = (list: readonly Player[], id: number): Player[] =>
   list.filter((p) => p.id !== id);
-
-export const displayName = (p: Player, seat: number): string =>
-  p.name.trim() || `Jugador ${seat + 1}`;

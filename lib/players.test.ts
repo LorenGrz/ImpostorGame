@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addPlayer, displayName, moveItem, removePlayer } from "./players";
+import { addPlayer, moveItem, removePlayer, resolveNames } from "./players";
 
 describe("moveItem", () => {
   it("should move an item down or up and keep the rest in order", () => {
@@ -44,8 +44,33 @@ describe("players", () => {
     ).toEqual([{ id: 2, name: "B" }]);
   });
 
-  it("should fall back to the seat number when the name is blank", () => {
-    expect(displayName({ id: 9, name: "  " }, 2)).toBe("Jugador 3");
-    expect(displayName({ id: 9, name: " Ana " }, 2)).toBe("Ana");
+  it("should give a blank name the lowest Jugador N nobody shows", () => {
+    expect(
+      resolveNames([
+        { id: 1, name: "  " },
+        { id: 2, name: "Jugador 1" },
+        { id: 3, name: "" },
+      ]),
+    ).toEqual(["Jugador 2", "Jugador 1", "Jugador 3"]);
+  });
+
+  it("should number a typed name that repeats, ignoring case and spaces", () => {
+    expect(
+      resolveNames([
+        { id: 1, name: "Ana" },
+        { id: 2, name: " ana " },
+        { id: 3, name: "Ana" },
+      ]),
+    ).toEqual(["Ana", "ana 2", "Ana 3"]);
+  });
+
+  it("should not repeat a shown name when a player was cleared before adding one", () => {
+    const list = addPlayer([
+      { id: 1, name: "" },
+      { id: 2, name: "Jugador 2" },
+      { id: 3, name: "Jugador 3" },
+    ]);
+    expect(new Set(resolveNames(list)).size).toBe(4);
+    expect(list[3]?.name).toBe("Jugador 4");
   });
 });

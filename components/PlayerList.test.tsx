@@ -1,5 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Player } from "@/lib/players";
 import { PlayerList } from "./PlayerList";
@@ -63,5 +70,31 @@ describe("PlayerList", () => {
       target: { value: "Bea" },
     });
     expect(onChange).toHaveBeenCalledWith(names("Ana", "Bea", "Caro"));
+  });
+});
+
+function Harness() {
+  const [players, setPlayers] = useState(names("Ana", "Beto", "Caro"));
+  return (
+    <PlayerList players={players} onChange={setPlayers} feedback={false} />
+  );
+}
+
+describe("PlayerList keyboard reorder", () => {
+  it("should keep focus on the moved player so arrows can move it again", async () => {
+    render(<Harness />);
+    const handle = screen.getByLabelText(/Mover a Ana/);
+    handle.focus();
+    fireEvent.keyDown(handle, { key: "ArrowDown" });
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByLabelText(/Mover a Ana/)),
+    );
+    fireEvent.keyDown(screen.getByLabelText(/Mover a Ana/), {
+      key: "ArrowDown",
+    });
+    const order = screen
+      .getAllByRole("textbox")
+      .map((i) => (i as HTMLInputElement).value);
+    expect(order).toEqual(["Beto", "Caro", "Ana"]);
   });
 });
