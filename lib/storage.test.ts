@@ -55,7 +55,7 @@ describe("parseSaved", () => {
     expect(saved.used).toEqual(["comida:Pizza"]);
   });
 
-  it("should reject player lists with repeated ids or too long names", () => {
+  it("should reject repeated player ids and cut names to 20 characters", () => {
     const p = (id: number, name = "A") => ({ id, name });
     const parse = (players: unknown) =>
       parseSaved({ settings: { players } }, ids).settings.players;
