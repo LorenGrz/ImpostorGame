@@ -27,3 +27,7 @@ GitHub Pages via Actions, Next.js static export with basePath /ImpostorGame, pub
 - `cacheComponents` and `partialPrefetching` (create-next-app defaults) are off: Next 16 does not support them with `output: "export"`.
 - The game renders client-only (`dynamic(..., { ssr: false })`), so the exported HTML is just the shell.
 - The source is public; nothing secret may ever be committed.
+- The `github-pages` environment limits which branches may deploy. GitHub created it allowing only
+  `master`, so the first deploy from `main` was rejected; on 2026-12-15 `main` was added (policies now
+  `main`, `master`). A deploy that fails only in the `deploy` job should check
+  `gh api repos/LorenGrz/ImpostorGame/environments/github-pages/deployment-branch-policies` first.

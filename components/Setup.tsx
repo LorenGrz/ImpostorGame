@@ -31,7 +31,20 @@ export function Setup({ settings: s, themes, onChange, onPlay }: Props) {
   const set = (patch: Partial<Settings>) => onChange({ ...s, ...patch });
   const max = maxImpostors(s.players.length);
   const count = s.impostors === "random" ? null : Math.min(s.impostors, max);
-  const all = s.themes.length === themes.length;
+  const regular = themes.filter((t) => !t.adult);
+  const adult = themes.filter((t) => t.adult);
+  const all = regular.every((t) => s.themes.includes(t.id));
+  const themeChip = (t: Theme) => (
+    <button
+      key={t.id}
+      type="button"
+      aria-pressed={s.themes.includes(t.id)}
+      onClick={() => toggleTheme(t.id)}
+      className={chip(s.themes.includes(t.id))}
+    >
+      {t.name}
+    </button>
+  );
 
   const toggleTheme = (id: string) =>
     set({
@@ -100,31 +113,33 @@ export function Setup({ settings: s, themes, onChange, onPlay }: Props) {
 
         <Section
           title="Temáticas"
-          aside={`${s.themes.length} de ${themes.length}`}
+          aside={`${regular.filter((t) => s.themes.includes(t.id)).length} de ${regular.length}`}
         >
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               aria-pressed={all}
               onClick={() =>
-                set({ themes: all ? [] : themes.map((t) => t.id) })
+                set({
+                  themes: themes
+                    .filter((t) => (t.adult ? s.themes.includes(t.id) : !all))
+                    .map((t) => t.id),
+                })
               }
               className={chip(all)}
             >
               Todas
             </button>
-            {themes.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                aria-pressed={s.themes.includes(t.id)}
-                onClick={() => toggleTheme(t.id)}
-                className={chip(s.themes.includes(t.id))}
-              >
-                {t.name}
-              </button>
-            ))}
+            {regular.map(themeChip)}
           </div>
+          {adult.length > 0 && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-3">
+              {adult.map(themeChip)}
+              <span className="text-sm text-chalk">
+                Solo si todos son mayores. No entra en Todas.
+              </span>
+            </div>
+          )}
         </Section>
 
         <Section title="Pista del impostor">

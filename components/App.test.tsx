@@ -28,6 +28,14 @@ const hold = (el: HTMLElement) => {
 };
 
 describe("App", () => {
+  it("should start a fresh game with every theme but the adult one", () => {
+    render(<App />);
+    const pressed = (name: string) =>
+      screen.getByRole("button", { name }).getAttribute("aria-pressed");
+    expect(pressed("Todas")).toBe("true");
+    expect(pressed("Picante +18")).toBe("false");
+  });
+
   it("should deal one card per player in list order, then debate and reveal", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Jugar" }));

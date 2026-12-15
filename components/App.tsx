@@ -18,9 +18,10 @@ type Screen =
   | { name: "reveal"; round: Round };
 
 const themeIds = themes.map((t) => t.id);
+const defaultIds = themes.filter((t) => !t.adult).map((t) => t.id);
 
 export function App() {
-  const [saved, setSaved] = useState<Saved>(() => load(themeIds));
+  const [saved, setSaved] = useState<Saved>(() => load(themeIds, defaultIds));
   const [screen, setScreen] = useState<Screen>({ name: "setup" });
   const { settings } = saved;
 

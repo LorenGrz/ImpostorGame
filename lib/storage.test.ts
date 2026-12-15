@@ -24,6 +24,15 @@ describe("parseSaved", () => {
     ).toEqual({ settings: defaultSettings(ids), used: [] });
   });
 
+  it("should start without the opt-in themes but keep them once chosen", () => {
+    const all = [...ids, "picante"];
+    expect(parseSaved(null, all, ids).settings.themes).toEqual(ids);
+    expect(
+      parseSaved({ settings: { themes: ["picante"] } }, all, ids).settings
+        .themes,
+    ).toEqual(["picante"]);
+  });
+
   it("should keep valid settings and drop unknown themes", () => {
     const players = [
       { id: 1, name: "Ana" },

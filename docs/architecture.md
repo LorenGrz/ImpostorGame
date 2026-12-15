@@ -9,7 +9,7 @@ screen, a discriminated union: `setup` → `pass` (one per player) → `discuss`
 
 ## Modules / boundaries
 
-- `lib/words/`: the word bank, one file per theme (`Theme { id, name, entries }`, `Entry { word, hint, similar }`), `index.ts` lists them.
+- `lib/words/`: the word bank, one file per theme (`Theme { id, name, entries, adult? }`, `Entry { word, hint, similar }`), `index.ts` lists them. Adult themes (Picante +18) are opt-in: off by default and outside "Todas" (ADR 0010).
 - `lib/deck.ts`: `draw` picks an unused word from the chosen themes; when they run out, only those themes start over.
 - `lib/round.ts`: `createRound` picks distinct impostors and a starter (any player) and builds each player's card for the hint mode (`none`, `related`, `category`, `similar`, where the impostor gets a decoy word card). `maxImpostors(n) = ceil(n/2) - 1`, min 1. RNG injected.
 - `lib/timer.ts`: countdown as data (`endsAt` while running, `left` while paused), pause/resume/+30 s.
@@ -24,7 +24,7 @@ screen, a discriminated union: `setup` → `pass` (one per player) → `discuss`
 ## Data model
 
 localStorage key `impostor:v1`: `{ settings: Settings, used: string[] }`. `Settings` = players
-(`{ id, name }[]`, 3-20), impostors (number or `"random"`), theme ids (empty while choosing; "Jugar" needs one, and an empty list loads as all), hint mode, minutes (0 = no
+(`{ id, name }[]`, 3-20), impostors (number or `"random"`), theme ids (empty while choosing; "Jugar" needs one, and an empty list loads as the non-adult themes), hint mode, minutes (0 = no
 timer), sound. `used` holds `themeId:word` keys of words already played.
 
 ## Key flows
