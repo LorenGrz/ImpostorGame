@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export const HOLD_MS = 700;
 
@@ -13,6 +13,11 @@ export function HoldButton({
   const [held, setHeld] = useState(false);
   // The timer, not the fill animation, decides: reduced motion shortens the animation, never the hold.
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // A pending hold must not fire after its screen is gone (e.g. "Salir" tapped with another finger).
+  useEffect(() => {
+    const t = timer;
+    return () => clearTimeout(t.current);
+  }, []);
   const press = () => {
     if (held) return;
     setHeld(true);

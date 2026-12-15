@@ -34,7 +34,7 @@ describe("HoldButton", () => {
     expect(onDone).toHaveBeenCalledOnce();
   });
 
-  it("should not fire when released early, even with reduced motion", () => {
+  it("should not fire when released before the hold time", () => {
     const onDone = vi.fn();
     render(<HoldButton label="Revelar" onDone={onDone} />);
     const b = screen.getByRole("button");
