@@ -4,8 +4,8 @@
 
 A single static page. `app/page.tsx` renders `components/AppLoader.tsx`, which loads
 `components/App.tsx` client-only. `App` holds the saved data (settings + used words) and the current
-screen, a discriminated union: `setup` → `pass` (one per player) → `discuss` → `reveal` → `pass` again
-("Otra ronda") or `setup`. All logic runs in the browser; there is no backend.
+screen, a discriminated union: `setup` → `pass` (one per player) → `discuss` → `vote` → `out` →
+`discuss` again until `lib/game.ts` `winner` decides → `end` → `pass` again ("Otra ronda") or `setup`. All logic runs in the browser; there is no backend.
 
 ## Modules / boundaries
 
@@ -17,7 +17,7 @@ screen, a discriminated union: `setup` → `pass` (one per player) → `discuss`
 - `lib/storage.ts`: localStorage, validated on read by `parseSaved`.
 - `lib/install.ts`: `beforeinstallprompt` store, iOS check, service worker registration.
 - `lib/sound.ts`: WebAudio cues and vibration.
-- `components/`: `Setup` (+ `PlayerList`, `InstallButton`), `Pass` (+ `HoldCard`), `Discuss` (+ `HoldButton`), `Reveal`, `ui.tsx` (button pair, section, stepper).
+- `components/`: `Setup` (+ `PlayerList`, `InstallButton`), `Pass` (+ `HoldCard`), `Discuss`, `Vote` and `Out` (+ `HoldButton`), `Reveal` (the end), `ui.tsx` (button pair, section, stepper).
 
 `lib/` must not import React.
 
@@ -34,7 +34,9 @@ timer), sound. `used` holds `themeId:word` keys of words already played.
   first press marks the player as seen, which enables "Listo, pasale a …".
 - **Reorder players**: `PlayerList` drags a row from its handle with pointer events (fixed 60 px
   slots, the others slide), or moves it with the arrow keys; the result goes through `moveItem`.
-- **Reveal the impostor**: `HoldButton` fires after a 700 ms hold, so a stray tap can't spoil it.
+- **Vote someone out** (ADR 0011): `Vote` lists who is still in; the group taps the most voted and
+  confirms with `HoldButton` (700 ms), or calls a tie. `Out` shows the role after another hold; the next
+  `Discuss` is keyed by the debate count so its timer starts over. `Reveal` is the end screen, with the winner.
 
 ## External services
 

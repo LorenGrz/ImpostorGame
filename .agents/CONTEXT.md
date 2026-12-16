@@ -16,8 +16,8 @@ See AGENTS.md for the full table (dev/test/lint/typecheck/format/format:check).
 
 ## Architecture
 
-- `lib/round.ts` (`createRound`: impostors, cards per hint mode, starter; `maxImpostors`), `lib/deck.ts` (`draw` without repeats per theme), `lib/timer.ts`, `lib/players.ts` (`moveItem`, add/remove, `resolveNames`: unique shown names), `lib/storage.ts` (`parseSaved` validates localStorage `impostor:v1`), `lib/install.ts` (install prompt, iOS check, SW registration), `lib/sound.ts`, `lib/words/` (16 themes; Picante +18 is `adult`: opt-in, outside "Todas", ADR 0010).
-- `components/App.tsx`: screen union `setup | pass | discuss | reveal`; `Setup` (+ `PlayerList` drag reorder), `Pass` + `HoldCard`, `Discuss` (timer ring, `HoldButton`), `Reveal`.
+- `lib/round.ts` (`createRound`: impostors, cards per hint mode, starter, `secretCount`; `maxImpostors`), `lib/game.ts` (vote-out rules: `alive`, `winner`, `eliminate`, `pickStarter`, ADR 0011), `lib/deck.ts` (`draw` without repeats per theme), `lib/timer.ts`, `lib/players.ts` (`moveItem`, add/remove, `resolveNames`: unique shown names), `lib/storage.ts` (`parseSaved` validates localStorage `impostor:v1`), `lib/install.ts` (install prompt, iOS check, SW registration), `lib/sound.ts`, `lib/words/` (16 themes; Picante +18 is `adult`: opt-in, outside "Todas", ADR 0010).
+- `components/App.tsx`: screen union `setup | pass | discuss | vote | out | end`; `Setup` (+ `PlayerList` drag reorder), `Pass` + `HoldCard` (deck animation), `Discuss` (timer ring, "Votar", who is out), `Vote`, `Out`, `Reveal` (end screen with the winner).
 - `public/sw.js` + `manifest.webmanifest`: installable and offline (ADR 0009).
 
 ## Conventions

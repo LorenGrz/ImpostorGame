@@ -12,8 +12,11 @@ Play it at https://lorengrz.github.io/ImpostorGame/
 - **Repartir**: "Pasale el celu a Ana" y la carta muestra la palabra solo mientras se la mantiene
   apretada. El botón para pasar se habilita después de verla.
 - **Debate**: la app sortea quién empieza; timer con pausa y +30 s, vibración y sonido al final.
-  Votan señalando a la vez y se revela manteniendo apretado (un toque suelto no arruina la ronda).
-- **Revelar**: impostor(es), la palabra y lo que vio el impostor. "Otra ronda" saca otra palabra:
+  Votan señalando a la vez y tocan "Votar".
+- **Votar**: eligen al más votado y lo eliminan manteniendo apretado; la app dice si era civil o
+  impostor (y cuántos quedan) y sigue el debate. "Empate, nadie sale" vuelve a debatir. Ganan los
+  civiles si atrapan a todos los impostores; ganan los impostores si quedan tantos como civiles.
+- **Final**: quién ganó, impostor(es), la palabra y lo que vio el impostor. "Otra ronda" saca otra palabra:
   no se repite ninguna hasta agotar las temáticas elegidas.
 - **Instalable y offline**: botón en el setup (Android/Chrome abre el instalador; en iPhone muestra
   los pasos de Safari). Después de la primera visita anda sin internet.
