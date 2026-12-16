@@ -138,7 +138,43 @@ body {
   animation-delay: calc(var(--i, 0) * 260ms + 200ms);
 }
 
+/* View changes (App setScreen): forward comes in from the right, back from the left. */
+@keyframes view-out {
+  to {
+    opacity: 0;
+    transform: translateX(var(--view-shift));
+  }
+}
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--view-shift));
+  }
+}
+::view-transition {
+  background: var(--color-night);
+}
+::view-transition-old(root) {
+  --view-shift: -18%;
+  animation: view-out 260ms var(--ease-out-soft) both;
+}
+::view-transition-new(root) {
+  --view-shift: 18%;
+  animation: view-in 320ms var(--ease-out-soft) 40ms both;
+}
+html[data-nav="back"]::view-transition-old(root) {
+  --view-shift: 18%;
+}
+html[data-nav="back"]::view-transition-new(root) {
+  --view-shift: -18%;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {

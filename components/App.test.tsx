@@ -23,6 +23,27 @@ const hold = (el: HTMLElement) => {
 };
 
 describe("App", () => {
+  it("should slide forward into a view and back out of it", () => {
+    const start = vi.fn((update: () => void) => {
+      update();
+      return {} as ViewTransition;
+    });
+    document.startViewTransition = start;
+    const nav = () => document.documentElement.dataset.nav;
+    try {
+      render(<App />);
+      fireEvent.click(screen.getByRole("button", { name: "Jugar" }));
+      expect(nav()).toBe("forward");
+      expect(screen.getByRole("heading", { name: "Ajustes" })).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: "Inicio" }));
+      expect(nav()).toBe("back");
+      expect(start).toHaveBeenCalledTimes(2);
+    } finally {
+      // @ts-expect-error jsdom has no view transitions; restore that.
+      delete document.startViewTransition;
+    }
+  });
+
   it("should open on the home screen and reach the rules and the settings", () => {
     render(<App />);
     expect(screen.getByText("by LorenGrz")).toBeTruthy();

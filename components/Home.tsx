@@ -6,7 +6,7 @@ type Props = { onPlay: () => void; onRules: () => void };
 
 export function Home({ onPlay, onRules }: Props) {
   return (
-    <main className="screen-in mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
       <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimizer */}
         <img

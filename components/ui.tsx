@@ -100,7 +100,7 @@ export function Screen({
   children: ReactNode;
 }) {
   return (
-    <main className="screen-in mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
       <div className="flex h-12 items-center justify-between">{top}</div>
       <div className="flex flex-1 flex-col items-center justify-evenly gap-6">
         {children}
