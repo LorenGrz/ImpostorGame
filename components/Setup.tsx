@@ -4,7 +4,7 @@ import { MAX_MINUTES, type Settings } from "@/lib/storage";
 import type { Theme } from "@/lib/words/types";
 import { InstallButton } from "./InstallButton";
 import { PlayerList } from "./PlayerList";
-import { Button, Section, Stepper } from "./ui";
+import { Button, HomeButton, Section, Stepper } from "./ui";
 
 const HINTS: { id: HintMode; title: string }[] = [
   { id: "none", title: "Sin pista" },
@@ -60,22 +60,7 @@ export function Setup({
           <h1 className="text-5xl font-extrabold tracking-tight [font-stretch:80%]">
             Ajustes
           </h1>
-          <button
-            type="button"
-            aria-label="Inicio"
-            onClick={onBack}
-            className="-mr-2.5 grid size-11 place-items-center rounded-xl text-chalk transition-transform active:scale-95"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden className="size-6">
-              <path
-                d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
+          <HomeButton onHome={onBack} />
         </header>
 
         <Section title="Jugadores" aside={`${s.players.length} en la ronda`}>
