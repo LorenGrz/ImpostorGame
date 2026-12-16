@@ -32,6 +32,8 @@ const renderSetup = (settings: Settings = base) => {
   return onChange;
 };
 // The themes row is named by its summary: "Todas (3)", "1 de 3" or "Ninguna".
+const themesPanel = (row: HTMLElement) =>
+  document.getElementById(row.getAttribute("aria-controls") ?? "")!;
 const openThemes = () =>
   fireEvent.click(
     screen.getByRole("button", {
@@ -96,12 +98,10 @@ describe("Setup", () => {
     renderSetup({ ...base, themes: ["a"] });
     const row = screen.getByRole("button", { name: "1 de 3" });
     expect(row.getAttribute("aria-expanded")).toBe("false");
-    expect(document.getElementById("themes")?.hasAttribute("inert")).toBe(true);
+    expect(themesPanel(row).hasAttribute("inert")).toBe(true);
     fireEvent.click(row);
     expect(row.getAttribute("aria-expanded")).toBe("true");
-    expect(document.getElementById("themes")?.hasAttribute("inert")).toBe(
-      false,
-    );
+    expect(themesPanel(row).hasAttribute("inert")).toBe(false);
   });
 
   it("should sum up the themes when all or none are on", () => {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { maxImpostors, type HintMode } from "@/lib/round";
 import { MAX_MINUTES, type Settings } from "@/lib/storage";
 import type { Theme } from "@/lib/words/types";
@@ -28,7 +28,8 @@ export function Setup({
   onPlay,
   onBack,
 }: Props) {
-  const [open, setOpen] = useState(false);
+  const [themesOpen, setThemesOpen] = useState(false);
+  const themesId = useId();
   const set = (patch: Partial<Settings>) => onChange({ ...s, ...patch });
   const max = maxImpostors(s.players.length);
   const count = s.impostors === "random" ? null : Math.min(s.impostors, max);
@@ -97,16 +98,16 @@ export function Setup({
         <Section title="Temáticas">
           <button
             type="button"
-            aria-expanded={open}
-            aria-controls="themes"
-            onClick={() => setOpen(!open)}
+            aria-expanded={themesOpen}
+            aria-controls={themesId}
+            onClick={() => setThemesOpen(!themesOpen)}
             className="flex h-14 items-center justify-between rounded-2xl bg-table px-4 text-lg font-medium transition-transform duration-150 active:scale-[0.98]"
           >
             {summary}
             <svg
               viewBox="0 0 24 24"
               aria-hidden
-              className={`size-5 text-chalk transition-transform duration-300 ease-out-soft ${open ? "rotate-180" : ""}`}
+              className={`size-5 text-chalk transition-transform duration-300 ease-out-soft ${themesOpen ? "rotate-180" : ""}`}
             >
               <path
                 d="m6 9 6 6 6-6"
@@ -120,36 +121,39 @@ export function Setup({
           </button>
           {/* Grid rows animate the height; inert keeps the hidden chips out of the tab order. */}
           <div
-            id="themes"
-            inert={!open}
+            id={themesId}
+            inert={!themesOpen}
             className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out-soft ${
-              open
+              themesOpen
                 ? "grid-rows-[1fr] opacity-100"
                 : "-mt-3 grid-rows-[0fr] opacity-0"
             }`}
           >
-            <div className="flex flex-wrap gap-2 overflow-hidden">
-              <button
-                type="button"
-                aria-pressed={all}
-                onClick={() =>
-                  set({ themes: all ? [] : themes.map((t) => t.id) })
-                }
-                className={chip(all)}
-              >
-                Todas
-              </button>
-              {themes.map((t) => (
+            {/* The padding leaves room for the focus ring that overflow would cut. */}
+            <div className="-m-1 overflow-hidden">
+              <div className="flex flex-wrap gap-2 p-1">
                 <button
-                  key={t.id}
                   type="button"
-                  aria-pressed={s.themes.includes(t.id)}
-                  onClick={() => toggleTheme(t.id)}
-                  className={chip(s.themes.includes(t.id))}
+                  aria-pressed={all}
+                  onClick={() =>
+                    set({ themes: all ? [] : themes.map((t) => t.id) })
+                  }
+                  className={chip(all)}
                 >
-                  {t.name}
+                  Todas
                 </button>
-              ))}
+                {themes.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    aria-pressed={s.themes.includes(t.id)}
+                    onClick={() => toggleTheme(t.id)}
+                    className={chip(s.themes.includes(t.id))}
+                  >
+                    {t.name}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </Section>
