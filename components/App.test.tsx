@@ -23,18 +23,33 @@ const hold = (el: HTMLElement) => {
 };
 
 describe("App", () => {
-  it("should start a fresh game with every theme but the adult one", () => {
+  it("should open on the home screen and reach the rules and the settings", () => {
     render(<App />);
+    expect(screen.getByText("by LorenGrz")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Reglas" }));
+    expect(screen.getByRole("heading", { name: "Reglas" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Entendido" }));
+    fireEvent.click(screen.getByRole("button", { name: "Jugar" }));
+    expect(screen.getByRole("heading", { name: "Ajustes" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Inicio" }));
+    expect(screen.getByText("by LorenGrz")).toBeTruthy();
+  });
+
+  it("should start a fresh game with every theme on, Picante included", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Jugar" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Todas \(\d+\)$/ }));
     const pressed = (name: string) =>
       screen.getByRole("button", { name }).getAttribute("aria-pressed");
     expect(pressed("Todas")).toBe("true");
-    expect(pressed("Picante +18")).toBe("false");
+    expect(pressed("Picante +18")).toBe("true");
   });
 
   // Math.random() = 0 makes "Jugador 1" the only impostor and the first to talk.
   const dealAll = () => {
     vi.spyOn(Math, "random").mockReturnValue(0);
     render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Jugar" }));
     fireEvent.click(screen.getByRole("button", { name: "Jugar" }));
     for (const n of [1, 2, 3, 4]) {
       expect(screen.getByText(`Jugador ${n}`)).toBeTruthy();
@@ -89,6 +104,7 @@ describe("App", () => {
 
   it("should save the played word so the next round draws another", () => {
     render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Jugar" }));
     fireEvent.click(screen.getByRole("button", { name: "Jugar" }));
     const used = (
       JSON.parse(localStorage.getItem("impostor:v1") ?? "{}") as {

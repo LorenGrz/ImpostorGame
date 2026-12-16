@@ -13,10 +13,8 @@ export function InstallButton() {
   const prompt = useSyncExternalStore(subscribeInstall, canPrompt, () => false);
   const [help, setHelp] = useState(false);
 
-  if (isStandalone())
-    return (
-      <p className="text-sm text-chalk">Ya la tenés instalada como app.</p>
-    );
+  // Already installed: nothing to offer.
+  if (isStandalone()) return null;
 
   const ios = isIos(
     navigator.userAgent,

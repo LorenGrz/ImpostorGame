@@ -3,9 +3,10 @@
 El juego del impostor para jugar en grupo pasando **un solo celular**. Minimal, en español.
 Play it at https://lorengrz.github.io/ImpostorGame/
 
+- **Inicio**: "Jugar" lleva a los ajustes y "Reglas" explica cómo se juega en cuatro pasos.
 - **Setup en una pantalla**: jugadores (3 a 20, con nombre opcional, reordenables arrastrando desde
   la manija o con las flechas), impostores (1 hasta menos de la mitad, o "Al azar" para que nadie sepa
-  cuántos hay), temáticas ("Todas" las prende o apaga y cada una se activa sola; 15, más de mil palabras cotidianas, incluida una de IT para programadores, más "Picante +18", que se elige aparte y no entra en "Todas"), tipo de pista y minutos de debate.
+  cuántos hay), temáticas (una fila que se despliega: "Todas" las prende o apaga y cada una se activa sola; 16, más de mil palabras cotidianas, incluidas una de IT para programadores y "Picante +18"), tipo de pista y minutos de debate.
   Todo queda guardado en el celu.
 - **Pista del impostor**: sin pista, palabra relacionada, la temática, o una palabra parecida (el
   impostor recibe otra palabra y no sabe que es impostor).

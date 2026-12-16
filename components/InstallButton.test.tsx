@@ -29,10 +29,10 @@ const device = (
 };
 
 describe("InstallButton", () => {
-  it("should say the app is already installed when it runs standalone", () => {
+  it("should show nothing when the app already runs installed", () => {
     standalone(true);
-    render(<InstallButton />);
-    expect(screen.getByText(/Ya la tenés instalada/)).toBeTruthy();
+    const { container } = render(<InstallButton />);
+    expect(container.innerHTML).toBe("");
   });
 
   it("should open the browser's installer when it offered one", () => {

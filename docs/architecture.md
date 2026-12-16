@@ -4,12 +4,12 @@
 
 A single static page. `app/page.tsx` renders `components/AppLoader.tsx`, which loads
 `components/App.tsx` client-only. `App` holds the saved data (settings + used words) and the current
-screen, a discriminated union: `setup` → `pass` (one per player) → `discuss` → `vote` → `out` →
+screen, a discriminated union: `home` (Jugar, Reglas → `rules`) → `setup` → `pass` (one per player) → `discuss` → `vote` → `out` →
 `discuss` again until `lib/game.ts` `winner` decides → `end` → `pass` again ("Otra ronda") or `setup`. All logic runs in the browser; there is no backend.
 
 ## Modules / boundaries
 
-- `lib/words/`: the word bank, one file per theme (`Theme { id, name, entries, adult? }`, `Entry { word, hint, similar }`), `index.ts` lists them. Adult themes (Picante +18) are opt-in: off by default and outside "Todas" (ADR 0010).
+- `lib/words/`: the word bank, one file per theme (`Theme { id, name, entries }`, `Entry { word, hint, similar }`), `index.ts` lists them. Picante +18 is one more theme (ADR 0012).
 - `lib/deck.ts`: `draw` picks an unused word from the chosen themes; when they run out, only those themes start over.
 - `lib/round.ts`: `createRound` picks distinct impostors and a starter (any player) and builds each player's card for the hint mode (`none`, `related`, `category`, `similar`, where the impostor gets a decoy word card). `maxImpostors(n) = ceil(n/2) - 1`, min 1. RNG injected.
 - `lib/timer.ts`: countdown as data (`endsAt` while running, `left` while paused), pause/resume/+30 s.
@@ -17,15 +17,16 @@ screen, a discriminated union: `setup` → `pass` (one per player) → `discuss`
 - `lib/storage.ts`: localStorage, validated on read by `parseSaved`.
 - `lib/install.ts`: `beforeinstallprompt` store, iOS check, service worker registration.
 - `lib/sound.ts`: WebAudio cues and vibration.
-- `components/`: `Setup` (+ `PlayerList`, `InstallButton`), `Pass` (+ `HoldCard`), `Discuss`, `Vote` and `Out` (+ `HoldButton`), `Reveal` (the end), `ui.tsx` (button pair, section, stepper).
+- `components/`: `Home`, `Rules`, `Setup` (+ `PlayerList`, `InstallButton`; themes fold into one row that opens), `Pass` (+ `HoldCard`), `Discuss`, `Vote` and `Out` (+ `HoldButton`), `Reveal` (the end), `ui.tsx` (button pair, section, stepper).
 
 `lib/` must not import React.
 
 ## Data model
 
-localStorage key `impostor:v1`: `{ settings: Settings, used: string[] }`. `Settings` = players
-(`{ id, name }[]`, 3-20), impostors (number or `"random"`), theme ids (empty while choosing; "Jugar" needs one, and an empty list loads as the non-adult themes), hint mode, minutes (0 = no
-timer), sound. `used` holds `themeId:word` keys of words already played.
+localStorage key `impostor:v1`: `{ settings: Settings, used: string[], version: 2 }`. `Settings` = players
+(`{ id, name }[]`, 3-20), impostors (number or `"random"`), theme ids (empty while choosing; "Jugar" needs one, and an empty list loads as all), hint mode, minutes (0 = no
+timer), sound. `used` holds `themeId:word` keys of words already played. A save without `version: 2` predates Picante joining "Todas" and loads
+with every theme on, once (ADR 0012).
 
 ## Key flows
 

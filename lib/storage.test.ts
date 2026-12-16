@@ -21,16 +21,16 @@ describe("parseSaved", () => {
         },
         ids,
       ),
-    ).toEqual({ settings: defaultSettings(ids), used: [] });
+    ).toEqual({ settings: defaultSettings(ids), used: [], version: 2 });
   });
 
-  it("should start without the opt-in themes but keep them once chosen", () => {
+  it("should reset the themes to all once for saves from before Picante joined", () => {
     const all = [...ids, "picante"];
-    expect(parseSaved(null, all, ids).settings.themes).toEqual(ids);
-    expect(
-      parseSaved({ settings: { themes: ["picante"] } }, all, ids).settings
-        .themes,
-    ).toEqual(["picante"]);
+    const load = (raw: object) => parseSaved(raw, all).settings.themes;
+    expect(load({ settings: { themes: ["comida"] } })).toEqual(all);
+    expect(load({ settings: { themes: ["comida"] }, version: 2 })).toEqual([
+      "comida",
+    ]);
   });
 
   it("should keep valid settings and drop unknown themes", () => {
@@ -50,6 +50,7 @@ describe("parseSaved", () => {
           sound: false,
         },
         used: ["comida:Pizza", 3],
+        version: 2,
       },
       ids,
     );
