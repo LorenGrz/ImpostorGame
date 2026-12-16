@@ -85,6 +85,18 @@ describe("Setup", () => {
     );
   });
 
+  it("should explain only the selected hint mode below the options", () => {
+    renderSetup({ ...base, hint: "similar" });
+    expect(
+      screen.getByRole("radiogroup", {
+        name: "Pista del impostor",
+        description:
+          "El impostor recibe una palabra parecida y no sabe que es impostor.",
+      }),
+    ).toBeTruthy();
+    expect(screen.queryByText("El impostor ve solo la temática.")).toBeNull();
+  });
+
   it("should go from one minute down to no timer", () => {
     const onChange = renderSetup({ ...base, minutes: 1 });
     fireEvent.click(screen.getByLabelText("Menos minutos"));
