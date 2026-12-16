@@ -100,7 +100,6 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: "Votar" }));
     fireEvent.click(screen.getByRole("radio", { name: player }));
     holdFor(`Mantené para eliminar a ${player}`);
-    holdFor("Mantené para ver qué era");
   };
 
   it("should keep playing after a civilian is out and end when the impostor is caught", () => {
@@ -112,9 +111,8 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: "Seguir debatiendo" }));
     expect(screen.getByText("Jugador 4")).toBeTruthy();
     expect(screen.getByText("Afuera: Jugador 2 (civil)")).toBeTruthy();
+    // Catching the last impostor ends the game: straight to the end, no stop on the way.
     voteOut("Jugador 1");
-    expect(screen.getByText("¡Jugador 1 era impostor!")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Ver el final" }));
     expect(screen.getByText("Ganaron los civiles")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Otra ronda" })).toBeTruthy();
   });
@@ -124,7 +122,6 @@ describe("App", () => {
     voteOut("Jugador 2");
     fireEvent.click(screen.getByRole("button", { name: "Seguir debatiendo" }));
     voteOut("Jugador 3");
-    fireEvent.click(screen.getByRole("button", { name: "Ver el final" }));
     expect(screen.getByText("Ganaron los impostores")).toBeTruthy();
   });
 

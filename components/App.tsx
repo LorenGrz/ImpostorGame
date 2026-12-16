@@ -157,29 +157,31 @@ export function App() {
       return (
         <Vote
           game={game}
-          onEliminate={(seat) =>
-            setScreen({ name: "out", seat, ...eliminate(game, seat) })
-          }
+          onEliminate={(seat) => {
+            const result = eliminate(game, seat);
+            const won = winner(result.game);
+            // A vote that decides the game skips the verdict and goes to the end.
+            setScreen(
+              won
+                ? { name: "end", game: result.game, winner: won }
+                : { name: "out", seat, ...result },
+            );
+          }}
           onTie={() => debate(game)}
           onEnd={() => setScreen({ name: "end", game, winner: null })}
           onExit={toSetup}
         />
       );
     }
-    case "out": {
-      const { game } = screen;
-      const won = winner(game);
+    case "out":
       return (
         <Out
-          name={game.round.players[screen.seat] ?? ""}
+          name={screen.game.round.players[screen.seat] ?? ""}
           wasImpostor={screen.wasImpostor}
           impostorsLeft={screen.impostorsLeft}
-          over={won !== null}
-          onContinue={() => debate(game)}
-          onEnd={() => setScreen({ name: "end", game, winner: won })}
+          onContinue={() => debate(screen.game)}
         />
       );
-    }
     case "end":
       return (
         <Reveal
