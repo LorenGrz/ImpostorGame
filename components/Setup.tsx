@@ -4,7 +4,7 @@ import { MAX_MINUTES, type Settings } from "@/lib/storage";
 import type { Theme } from "@/lib/words/types";
 import { InstallButton } from "./InstallButton";
 import { PlayerList } from "./PlayerList";
-import { Button, ExitButton, Section, Stepper } from "./ui";
+import { Button, HomeButton, Section, Stepper } from "./ui";
 
 const HINTS: { id: HintMode; title: string }[] = [
   { id: "none", title: "Sin pista" },
@@ -56,11 +56,11 @@ export function Setup({
   return (
     <div className="flex min-h-dvh flex-col">
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-10 px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-36">
-        <header className="flex flex-col items-start gap-2">
-          <ExitButton onExit={onBack} label="Inicio" />
+        <header className="flex items-center justify-between gap-3">
           <h1 className="text-5xl font-extrabold tracking-tight [font-stretch:80%]">
             Ajustes
           </h1>
+          <HomeButton onHome={onBack} />
         </header>
 
         <Section title="Jugadores" aside={`${s.players.length} en la ronda`}>

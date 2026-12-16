@@ -23,6 +23,40 @@ const hold = (el: HTMLElement) => {
 };
 
 describe("App", () => {
+  it("should slide forward into each view and back when leaving the game", () => {
+    const navs: (string | undefined)[] = [];
+    document.startViewTransition = (update?: ViewTransitionUpdateCallback) => {
+      navs.push(document.documentElement.dataset.nav);
+      void update?.();
+      return {} as ViewTransition;
+    };
+    try {
+      render(<App />);
+      fireEvent.click(screen.getByRole("button", { name: "Jugar" }));
+      fireEvent.click(screen.getByRole("button", { name: "Jugar" }));
+      hold(screen.getByLabelText("Mantené apretado para ver tu palabra"));
+      fireEvent.click(screen.getByRole("button", { name: /Listo/ }));
+      // The next player stays in the same view: the deck animates, not the page.
+      expect(navs).toEqual(["forward", "forward"]);
+      fireEvent.click(screen.getByRole("button", { name: "Salir" }));
+      expect(screen.getByRole("heading", { name: "Ajustes" })).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: "Inicio" }));
+      expect(navs).toEqual(["forward", "forward", "back", "back"]);
+    } finally {
+      // @ts-expect-error jsdom has no view transitions; restore that.
+      delete document.startViewTransition;
+    }
+  });
+
+  it("should play the home intro only when the app opens", () => {
+    render(<App />);
+    const title = () => screen.getByRole("heading", { name: "Impostor" });
+    expect(title().classList.contains("land")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Jugar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Inicio" }));
+    expect(title().classList.contains("land")).toBe(false);
+  });
+
   it("should open on the home screen and reach the rules and the settings", () => {
     render(<App />);
     expect(screen.getByText("by LorenGrz")).toBeTruthy();

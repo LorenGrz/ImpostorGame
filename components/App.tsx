@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { draw } from "@/lib/deck";
 import {
   eliminate,
@@ -25,7 +26,8 @@ import { Setup } from "./Setup";
 import { Vote } from "./Vote";
 
 type Screen =
-  | { name: "home" }
+  /** `intro` only when the app opens: coming back, home slides in like any view. */
+  | { name: "home"; intro?: boolean }
   | { name: "rules" }
   | { name: "setup" }
   | { name: "pass"; round: Round; index: number; seen: boolean }
@@ -39,12 +41,26 @@ const themeIds = themes.map((t) => t.id);
 
 export function App() {
   const [saved, setSaved] = useState<Saved>(() => load(themeIds));
-  const [screen, setScreen] = useState<Screen>({ name: "home" });
+  const [screen, show] = useState<Screen>({ name: "home", intro: true });
   const { settings } = saved;
 
   useEffect(() => {
     if (process.env.NODE_ENV === "production") registerServiceWorker();
   }, []);
+
+  /** Another view slides in (forward, or back to home and setup); the same view updates in place. */
+  const setScreen = (next: Screen) => {
+    if (next.name === screen.name) return show(next);
+    const change = () => {
+      flushSync(() => show(next));
+      window.scrollTo(0, 0);
+    };
+    if (!("startViewTransition" in document)) return change();
+    const back =
+      next.name === "home" || (next.name === "setup" && screen.name !== "home");
+    document.documentElement.dataset.nav = back ? "back" : "forward";
+    document.startViewTransition(change);
+  };
 
   const keep = (next: Saved) => {
     setSaved(next);
@@ -65,7 +81,6 @@ export function App() {
     );
     keep({ ...saved, used: d.used });
     setScreen({ name: "pass", round, index: 0, seen: false });
-    window.scrollTo(0, 0);
   };
 
   const toSetup = () => setScreen({ name: "setup" });
@@ -80,6 +95,7 @@ export function App() {
     case "home":
       return (
         <Home
+          intro={screen.intro ?? false}
           onPlay={() => setScreen({ name: "setup" })}
           onRules={() => setScreen({ name: "rules" })}
         />

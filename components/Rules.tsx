@@ -1,4 +1,4 @@
-import { Button, ExitButton, Screen } from "./ui";
+import { Button, HomeButton, Screen } from "./ui";
 
 const STEPS = [
   [
@@ -21,7 +21,7 @@ const STEPS = [
 
 export function Rules({ onBack }: { onBack: () => void }) {
   return (
-    <Screen top={<ExitButton onExit={onBack} label="Inicio" />}>
+    <Screen top={<HomeButton onHome={onBack} className="ml-auto" />}>
       <div className="flex w-full flex-col gap-6">
         <h1 className="text-5xl font-extrabold tracking-tight [font-stretch:80%]">
           Reglas

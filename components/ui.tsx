@@ -100,7 +100,7 @@ export function Screen({
   children: ReactNode;
 }) {
   return (
-    <main className="screen-in mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
       <div className="flex h-12 items-center justify-between">{top}</div>
       <div className="flex flex-1 flex-col items-center justify-evenly gap-6">
         {children}
@@ -109,20 +109,42 @@ export function Screen({
   );
 }
 
-export function ExitButton({
-  onExit,
-  label = "Salir",
-}: {
-  onExit: () => void;
-  label?: string;
-}) {
+export function ExitButton({ onExit }: { onExit: () => void }) {
   return (
     <button
       type="button"
       onClick={onExit}
       className="-ml-3 h-11 rounded-xl px-3 text-chalk transition-transform active:scale-95"
     >
-      {label}
+      Salir
+    </button>
+  );
+}
+
+/** A small house at the right edge that goes back to the home screen. */
+export function HomeButton({
+  onHome,
+  className = "",
+}: {
+  onHome: () => void;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label="Inicio"
+      onClick={onHome}
+      className={`-mr-2.5 grid size-11 place-items-center rounded-xl text-chalk transition-transform active:scale-95 ${className}`}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden className="size-6">
+        <path
+          d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+      </svg>
     </button>
   );
 }
