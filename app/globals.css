@@ -29,9 +29,12 @@ body {
   overflow-x: clip;
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-paper);
-  outline-offset: 3px;
+/* In the base layer so a component can swap it for its own focus style (the player name row). */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 3px;
+  }
 }
 
 /* A block that appears inside a view (the install help). */
