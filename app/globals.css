@@ -23,6 +23,12 @@ body {
   overscroll-behavior: none;
 }
 
+/* The used card flies past the screen edge: no sideways scroll while it does. */
+html,
+body {
+  overflow-x: clip;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-paper);
   outline-offset: 3px;
@@ -68,6 +74,56 @@ body {
 }
 .thumb {
   animation: thumb 2.4s ease-in-out infinite;
+}
+
+/* Passing the phone: the cards left peek under the current one, darker the deeper. */
+.deck-card {
+  --depth: calc(var(--k) * var(--step));
+  background: color-mix(
+    in oklab,
+    var(--color-paper) max(14%, calc(70% - var(--depth) * 1.1%)),
+    var(--color-night)
+  );
+  transform: translateY(calc(var(--depth) * 1px))
+    scale(calc(1 - var(--depth) * 0.0015));
+  transition: transform 420ms var(--ease-out-soft);
+}
+
+/* The used card, face down, is tossed to the side. */
+@keyframes fly-out {
+  from {
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translate(115%, -12%) rotate(16deg);
+  }
+}
+.fly-out {
+  animation: fly-out 480ms cubic-bezier(0.55, 0, 0.75, 0.2) both;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.8);
+}
+
+/* The next card rises off the top of the deck. */
+@keyframes deal-in {
+  from {
+    transform: translateY(9px) scale(0.955);
+    filter: brightness(0.75);
+  }
+}
+.deal-in {
+  animation: deal-in 420ms var(--ease-out-soft) 120ms both;
+}
+
+/* The new name slides in from where the card went. */
+@keyframes name-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+.name-in {
+  animation: name-in 360ms var(--ease-out-soft) 80ms both;
 }
 
 /* The reveal: names land one after the other. */
