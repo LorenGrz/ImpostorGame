@@ -52,10 +52,10 @@ export function PlayerList({ players, onChange, feedback }: Props) {
             <li
               key={p.id}
               style={{ transform: `translateY(${offset(i)}px)` }}
-              className={`flex h-[52px] items-center gap-1 rounded-2xl bg-table pr-1 ${
+              className={`flex h-[52px] items-center gap-1 rounded-2xl bg-table pr-1 has-[input:focus]:ring-1 has-[input:focus]:ring-chalk/50 ${
                 dragging
                   ? "relative z-10 shadow-[0_16px_30px_-12px_rgba(0,0,0,0.9)] ring-1 ring-chalk/40"
-                  : "transition-transform duration-200 ease-out-soft"
+                  : "transition-[transform,box-shadow] duration-200 ease-out-soft"
               }`}
             >
               <button
