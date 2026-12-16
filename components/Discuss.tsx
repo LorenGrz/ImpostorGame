@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { isImpostor, type Game } from "@/lib/game";
 import { buzz, play } from "@/lib/sound";
-import { addTime, left, pause, resume, type Timer } from "@/lib/timer";
+import {
+  addTime,
+  left,
+  pause,
+  resume,
+  startTimer,
+  type Timer,
+} from "@/lib/timer";
 import { Button, ExitButton, Screen } from "./ui";
 
 type Props = {
@@ -38,8 +45,11 @@ export function Discuss({
     )
     .join(", ");
   const total = minutes * 60_000;
-  const [timer, setTimer] = useState<Timer>({ running: false, left: total });
   const [now, setNow] = useState(() => Date.now());
+  // The debate starts counting as soon as it opens; tapping the clock pauses it.
+  const [timer, setTimer] = useState<Timer>(() =>
+    minutes > 0 ? startTimer(total, now) : { running: false, left: total },
+  );
   const [goal, setGoal] = useState(total);
   const alerted = useRef(false);
   const ms = left(timer, now);
