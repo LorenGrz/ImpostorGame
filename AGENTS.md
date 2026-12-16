@@ -115,7 +115,7 @@ Mechanical rules live in `eslint.config.*`, `tsconfig*.json`, and `.github/workf
 - The game is client-only (`components/AppLoader.tsx` uses `dynamic(..., { ssr: false })`): it reads `localStorage` and random words on first render.
 - `useEffect` only for outside systems (the timer interval, the service worker registration); the install prompt uses `useSyncExternalStore` over `lib/install.ts`.
 - Secret-revealing controls (`HoldCard`, `HoldButton`) use pointer capture, `touch-action: none` and no context menu; keep that when touching them.
-- The word bank (`lib/words/`) is data: everyday words only, each with a `hint` and a `similar`; `words.test.ts` guards its integrity. Adult themes carry `adult: true` and stay opt-in (ADR 0010).
+- The word bank (`lib/words/`) is data: everyday words only, each with a `hint` and a `similar`; `words.test.ts` guards its integrity. Picante +18 is a regular theme, explicit on purpose (ADR 0012).
 - localStorage is an untrusted boundary: `lib/storage.ts` `parseSaved` narrows it.
 - Game rules (who is out, who won, who starts) live in `lib/game.ts`; `App` only moves between screens (ADR 0011).
 

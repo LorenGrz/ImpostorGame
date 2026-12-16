@@ -12,7 +12,7 @@ Last updated: 2026-12-16
 
 <!-- One or two sentences: what's built/working right now, and what isn't yet. -->
 
-Live on `main` and GitHub Pages (https://lorengrz.github.io/ImpostorGame/) since PR #1: setup, pass-the-phone reveal, debate timer, reveal, 16 themes (Picante +18 opt-in), PWA, deck animation when passing (PR #3). In-app vote and elimination until one side wins (ADR 0011).
+Live on `main` and GitHub Pages (https://lorengrz.github.io/ImpostorGame/) since PR #1: setup, pass-the-phone reveal, debate timer, reveal, 16 themes (Picante +18 among them, ADR 0012), home and rules screens, PWA, deck animation when passing (PR #3). In-app vote and elimination until one side wins (ADR 0011).
 
 ## Active plan
 
