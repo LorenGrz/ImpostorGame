@@ -17,7 +17,7 @@ screen, a discriminated union: `home` (Jugar, Reglas → `rules`) → `setup` �
 - `lib/storage.ts`: localStorage, validated on read by `parseSaved`.
 - `lib/install.ts`: `beforeinstallprompt` store, iOS check, service worker registration.
 - `lib/sound.ts`: WebAudio cues and vibration.
-- `components/`: `Home`, `Rules`, `Setup` (+ `PlayerList`, `InstallButton`; themes fold into one row that opens), `Pass` (+ `HoldCard`), `Discuss`, `Vote` and `Out` (+ `HoldButton`), `Reveal` (the end), `ui.tsx` (button pair, section, stepper).
+- `components/`: `Home`, `Rules`, `Setup` (+ `PlayerList`, `InstallButton`; themes fold into one row that opens), `Pass` (+ `HoldCard`), `Discuss`, `Vote` (+ `HoldButton`), `Out`, `Reveal` (the end), `ui.tsx` (button pair, section, stepper).
 
 `lib/` must not import React.
 
@@ -37,7 +37,7 @@ with every theme on, once (ADR 0012).
 - **Reorder players**: `PlayerList` drags a row from its handle with pointer events (fixed 60 px
   slots, the others slide), or moves it with the arrow keys; the result goes through `moveItem`.
 - **Vote someone out** (ADR 0011): `Vote` lists who is still in; the group taps the most voted and
-  confirms with `HoldButton` (700 ms), or calls a tie. `Out` shows the role after another hold; the next
+  confirms with `HoldButton` (700 ms), or calls a tie. A vote that decides the game goes straight to `Reveal`; otherwise `Out` shows the role at once; the next
   `Discuss` mounts fresh after `Vote`/`Out`, so its timer starts over and runs right away (tap the ring to pause). `Reveal` is the end screen, with the winner.
 
 ## External services

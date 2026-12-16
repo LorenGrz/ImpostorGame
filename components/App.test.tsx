@@ -100,7 +100,6 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: "Votar" }));
     fireEvent.click(screen.getByRole("radio", { name: player }));
     holdFor(`Mantené para eliminar a ${player}`);
-    holdFor("Mantené para ver qué era");
   };
 
   it("should keep playing after a civilian is out and end when the impostor is caught", () => {
@@ -112,11 +111,40 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: "Seguir debatiendo" }));
     expect(screen.getByText("Jugador 4")).toBeTruthy();
     expect(screen.getByText("Afuera: Jugador 2 (civil)")).toBeTruthy();
+    // Catching the last impostor ends the game: straight to the end, no stop on the way.
     voteOut("Jugador 1");
-    expect(screen.getByText("¡Jugador 1 era impostor!")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Ver el final" }));
     expect(screen.getByText("Ganaron los civiles")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Otra ronda" })).toBeTruthy();
+  });
+
+  it("should stop on the verdict when one of two impostors is caught", () => {
+    const players = [1, 2, 3, 4, 5].map((id) => ({
+      id,
+      name: `Jugador ${id}`,
+    }));
+    localStorage.setItem(
+      "impostor:v1",
+      JSON.stringify({
+        settings: { players, impostors: 2, themes: ["comida"] },
+        used: [],
+        version: 2,
+      }),
+    );
+    // Math.random() = 0 makes Jugador 1 and Jugador 2 the impostors.
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Jugar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Jugar" }));
+    for (let n = 0; n < 5; n++) {
+      hold(screen.getByLabelText("Mantené apretado para ver tu palabra"));
+      fireEvent.click(screen.getByRole("button", { name: /Listo/ }));
+    }
+    voteOut("Jugador 1");
+    expect(screen.getByText("¡Jugador 1 era impostor!")).toBeTruthy();
+    expect(screen.getByText("Queda 1")).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Seguir debatiendo" }),
+    ).toBeTruthy();
   });
 
   it("should let the impostor win when they match the civilians left", () => {
@@ -124,7 +152,6 @@ describe("App", () => {
     voteOut("Jugador 2");
     fireEvent.click(screen.getByRole("button", { name: "Seguir debatiendo" }));
     voteOut("Jugador 3");
-    fireEvent.click(screen.getByRole("button", { name: "Ver el final" }));
     expect(screen.getByText("Ganaron los impostores")).toBeTruthy();
   });
 

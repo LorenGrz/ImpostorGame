@@ -18,8 +18,8 @@ Play it at https://lorengrz.github.io/ImpostorGame/
 - **Debate**: la app sortea quién empieza y lo dice en el último botón del reparto ("Listo, empieza Ana");
   el tiempo arranca solo en cada debate, con pausa y +30 s, vibración y sonido al final.
   Votan señalando a la vez y tocan "Votar".
-- **Votar**: eligen al más votado y lo eliminan manteniendo apretado; la app dice si era civil o
-  impostor (y cuántos quedan) y sigue el debate. "Empate, nadie sale" vuelve a debatir y "Terminar y revelar" corta la partida y
+- **Votar**: eligen al más votado y lo eliminan manteniendo apretado una vez. Si eso define
+  la partida, va directo al final; si no, dice si era civil o impostor (y cuántos quedan) y sigue el debate. "Empate, nadie sale" vuelve a debatir y "Terminar y revelar" corta la partida y
   muestra el final. Ganan los
   civiles si atrapan a todos los impostores; ganan los impostores si quedan tantos como civiles.
 - **Final**: quién ganó, impostor(es), la palabra y lo que vio el impostor. "Otra ronda" saca otra palabra:

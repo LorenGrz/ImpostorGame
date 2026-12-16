@@ -19,8 +19,10 @@ civilian, the app says so and the game goes on; with two impostors the group has
 - The group still votes out loud; in the app they tap the most voted player still in and confirm with a
   700 ms hold. "Empate, nadie sale" returns to the debate without anyone out; "Terminar y revelar" shows
   the end with no winner.
-- The voted-out player's role shows only after a hold ("Beto era civil" / "¡Beto era impostor!"); the
-  word stays hidden until the end. A caught impostor shows how many are left ("Queda 1"), or
+- One hold only: the one that votes someone out. If that vote decides the game, the app goes straight to
+  the end with the winner; otherwise it shows the role at once ("Beto era civil" / "¡Beto era impostor!")
+  with "Seguir debatiendo". (It used to ask for a second hold to see the role; Loren found it one step
+  too many.) The word stays hidden until the end. A caught impostor shows how many are left ("Queda 1"), or
   "¿Habrá otro?" when the group picked "Al azar" (`Round.secretCount`).
 - Classic end: civilians win when no impostor is left; impostors win when they match the civilians left.
 - After a vote the debate starts over: same word, a fresh timer and a new random starter among those
