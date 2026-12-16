@@ -92,7 +92,8 @@ describe("Discuss", () => {
 
   it("should show no timer when minutes is zero", () => {
     renderDiscuss(0);
-    expect(screen.queryByLabelText("Arrancar el tiempo")).toBeNull();
+    expect(screen.queryByLabelText("Pausar")).toBeNull();
+    expect(screen.queryByText("+30 segundos")).toBeNull();
     expect(screen.getByText(/Debatan sin apuro/)).toBeTruthy();
   });
 
