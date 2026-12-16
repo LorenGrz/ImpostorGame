@@ -18,13 +18,14 @@ Play it at https://lorengrz.github.io/ImpostorGame/
 - **Debate**: la app sortea quién empieza; timer con pausa y +30 s, vibración y sonido al final.
   Votan señalando a la vez y tocan "Votar".
 - **Votar**: eligen al más votado y lo eliminan manteniendo apretado; la app dice si era civil o
-  impostor (y cuántos quedan) y sigue el debate. "Empate, nadie sale" vuelve a debatir. Ganan los
+  impostor (y cuántos quedan) y sigue el debate. "Empate, nadie sale" vuelve a debatir y "Terminar y revelar" corta la partida y
+  muestra el final. Ganan los
   civiles si atrapan a todos los impostores; ganan los impostores si quedan tantos como civiles.
 - **Final**: quién ganó, impostor(es), la palabra y lo que vio el impostor. "Otra ronda" saca otra palabra:
   no se repite ninguna hasta agotar las temáticas elegidas.
 - **Transiciones**: cada cambio de pantalla se desliza igual; avanzar entra desde la derecha y volver al
   inicio o a los ajustes, desde la izquierda. El inicio hace su entrada escalonada solo al abrir la app.
-- **Instalable y offline**: botón en el setup (Android/Chrome abre el instalador; en iPhone muestra
+- **Instalable y offline**: botón en Ajustes (Android/Chrome abre el instalador; en iPhone muestra
   los pasos de Safari). Después de la primera visita anda sin internet.
 
 ## Stack
@@ -62,7 +63,8 @@ pnpm lint && pnpm typecheck && pnpm build
 - Hold-to-reveal needs `touch-action: none`, pointer capture and no context menu, or mobile browsers
   start a text selection or a long-press menu.
 - `document.startViewTransition` needs the DOM updated inside its callback: React's `flushSync` does it.
-  An entrance animation on the new view would play inside the slide, so each view keeps one entrance.
+  An entrance animation on the new view plays inside the slide: home skips its
+  entrance when you come back, and the Final screen delays its own until the slide ends.
 - A CSS variable set on a `display: contents` wrapper still reaches its children, which lets one
   screen shift its animation delays without touching the layout.
 - GitHub Pages can serve the previous build for a few minutes after a deploy (CDN cache); check the
