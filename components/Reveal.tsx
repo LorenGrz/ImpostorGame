@@ -16,60 +16,63 @@ export function Reveal({ round, winner, onAgain, onSettings }: Props) {
   const staggerBase = round.impostors.length;
   return (
     <Screen top={null}>
-      <div className="flex flex-col items-center gap-3 text-center">
-        {winner && (
-          <span
-            className={`land mb-2 text-3xl font-extrabold tracking-tight [font-stretch:85%] ${
-              winner === "impostors" ? "text-coral" : "text-sage"
-            }`}
-          >
-            {winner === "civilians"
-              ? "Ganaron los civiles"
-              : "Ganaron los impostores"}
+      {/* The reveal lands after the view has slid in. */}
+      <div className="contents [--land-at:420ms]">
+        <div className="flex flex-col items-center gap-3 text-center">
+          {winner && (
+            <span
+              className={`land mb-2 text-3xl font-extrabold tracking-tight [font-stretch:85%] ${
+                winner === "impostors" ? "text-coral" : "text-sage"
+              }`}
+            >
+              {winner === "civilians"
+                ? "Ganaron los civiles"
+                : "Ganaron los impostores"}
+            </span>
+          )}
+          <span className="land text-chalk">
+            {many ? "Los impostores eran" : "El impostor era"}
           </span>
-        )}
-        <span className="land text-chalk">
-          {many ? "Los impostores eran" : "El impostor era"}
-        </span>
-        {round.impostors.map((i, k) => (
-          <span
-            key={i}
-            style={{ "--i": k + 1 } as CSSProperties}
-            className="land text-5xl font-extrabold tracking-tight text-balance text-coral [font-stretch:80%]"
-          >
-            {round.players[i]}
-          </span>
-        ))}
-      </div>
+          {round.impostors.map((i, k) => (
+            <span
+              key={i}
+              style={{ "--i": k + 1 } as CSSProperties}
+              className="land text-5xl font-extrabold tracking-tight text-balance text-coral [font-stretch:80%]"
+            >
+              {round.players[i]}
+            </span>
+          ))}
+        </div>
 
-      <dl
-        style={{ "--i": staggerBase + 2 } as CSSProperties}
-        className="land grid w-full grid-cols-2 gap-2 text-center"
-      >
-        <Fact
-          label="La palabra"
-          value={round.entry.word}
-          wide={round.hint === "none"}
-        />
-        {round.hint === "related" && (
-          <Fact label="Su pista" value={round.entry.hint} />
-        )}
-        {round.hint === "category" && (
-          <Fact label="Su temática" value={round.theme} />
-        )}
-        {round.hint === "similar" && (
-          <Fact label="Su palabra" value={round.entry.similar} />
-        )}
-      </dl>
+        <dl
+          style={{ "--i": staggerBase + 2 } as CSSProperties}
+          className="land grid w-full grid-cols-2 gap-2 text-center"
+        >
+          <Fact
+            label="La palabra"
+            value={round.entry.word}
+            wide={round.hint === "none"}
+          />
+          {round.hint === "related" && (
+            <Fact label="Su pista" value={round.entry.hint} />
+          )}
+          {round.hint === "category" && (
+            <Fact label="Su temática" value={round.theme} />
+          )}
+          {round.hint === "similar" && (
+            <Fact label="Su palabra" value={round.entry.similar} />
+          )}
+        </dl>
 
-      <div
-        style={{ "--i": staggerBase + 3 } as CSSProperties}
-        className="land flex w-full flex-col gap-3"
-      >
-        <Button onClick={onAgain}>Otra ronda</Button>
-        <Button variant="quiet" onClick={onSettings}>
-          Cambiar jugadores o reglas
-        </Button>
+        <div
+          style={{ "--i": staggerBase + 3 } as CSSProperties}
+          className="land flex w-full flex-col gap-3"
+        >
+          <Button onClick={onAgain}>Otra ronda</Button>
+          <Button variant="quiet" onClick={onSettings}>
+            Cambiar jugadores o reglas
+          </Button>
+        </div>
       </div>
     </Screen>
   );

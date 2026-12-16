@@ -34,7 +34,7 @@ body {
   outline-offset: 3px;
 }
 
-/* Each screen enters once when it mounts (keyed in App). */
+/* A block that appears inside a view (the install help). */
 @keyframes screen-in {
   from {
     opacity: 0;
@@ -135,7 +135,7 @@ body {
 }
 .land {
   animation: land 520ms var(--ease-out-soft) both;
-  animation-delay: calc(var(--i, 0) * 260ms + 200ms);
+  animation-delay: calc(var(--i, 0) * 260ms + var(--land-at, 200ms));
 }
 
 /* View changes (App setScreen): forward comes in from the right, back from the left. */

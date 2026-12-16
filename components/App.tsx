@@ -26,7 +26,8 @@ import { Setup } from "./Setup";
 import { Vote } from "./Vote";
 
 type Screen =
-  | { name: "home" }
+  /** `intro` only when the app opens: coming back, home slides in like any view. */
+  | { name: "home"; intro?: boolean }
   | { name: "rules" }
   | { name: "setup" }
   | { name: "pass"; round: Round; index: number; seen: boolean }
@@ -40,7 +41,7 @@ const themeIds = themes.map((t) => t.id);
 
 export function App() {
   const [saved, setSaved] = useState<Saved>(() => load(themeIds));
-  const [screen, show] = useState<Screen>({ name: "home" });
+  const [screen, show] = useState<Screen>({ name: "home", intro: true });
   const { settings } = saved;
 
   useEffect(() => {
@@ -94,6 +95,7 @@ export function App() {
     case "home":
       return (
         <Home
+          intro={screen.intro ?? false}
           onPlay={() => setScreen({ name: "setup" })}
           onRules={() => setScreen({ name: "rules" })}
         />
