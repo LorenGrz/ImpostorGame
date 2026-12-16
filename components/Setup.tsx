@@ -6,11 +6,27 @@ import { InstallButton } from "./InstallButton";
 import { PlayerList } from "./PlayerList";
 import { Button, PageHeader, Section, Stepper } from "./ui";
 
-const HINTS: { id: HintMode; title: string }[] = [
-  { id: "none", title: "Sin pista" },
-  { id: "related", title: "Relacionada" },
-  { id: "category", title: "Temática" },
-  { id: "similar", title: "Parecida" },
+const HINTS: { id: HintMode; title: string; text: string }[] = [
+  {
+    id: "none",
+    title: "Sin pista",
+    text: "El impostor solo sabe que es impostor.",
+  },
+  {
+    id: "related",
+    title: "Relacionada",
+    text: "El impostor ve una pista de la palabra.",
+  },
+  {
+    id: "category",
+    title: "Temática",
+    text: "El impostor ve solo la temática.",
+  },
+  {
+    id: "similar",
+    title: "Parecida",
+    text: "El impostor recibe una palabra parecida y no sabe que es impostor.",
+  },
 ];
 
 type Props = {
@@ -30,6 +46,7 @@ export function Setup({
 }: Props) {
   const [themesOpen, setThemesOpen] = useState(false);
   const themesId = useId();
+  const hintTextId = useId();
   const set = (patch: Partial<Settings>) => onChange({ ...s, ...patch });
   const max = maxImpostors(s.players.length);
   const count = s.impostors === "random" ? null : Math.min(s.impostors, max);
@@ -157,6 +174,7 @@ export function Setup({
           <div
             role="radiogroup"
             aria-label="Pista del impostor"
+            aria-describedby={hintTextId}
             className="grid grid-cols-2 gap-2"
           >
             {HINTS.map((h) => {
@@ -177,6 +195,9 @@ export function Setup({
               );
             })}
           </div>
+          <p id={hintTextId} className="text-sm text-chalk">
+            {HINTS.find((h) => h.id === s.hint)?.text}
+          </p>
         </Section>
 
         <Section title="Tiempo para debatir">
