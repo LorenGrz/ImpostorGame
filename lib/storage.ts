@@ -12,7 +12,8 @@ export type Settings = {
   sound: boolean;
 };
 
-export type Saved = { settings: Settings; used: string[] };
+/** `known`: the theme ids that existed when this was saved, so a new theme can join "Todas" once. */
+export type Saved = { settings: Settings; used: string[]; known: string[] };
 
 export const MAX_MINUTES = 10;
 const HINTS: readonly HintMode[] = ["none", "related", "category", "similar"];
@@ -53,9 +54,17 @@ export function parseSaved(raw: unknown, themeIds: readonly string[]): Saved {
   const r = isRecord(raw) ? raw : {};
   const s = isRecord(r.settings) ? r.settings : {};
   const d = defaultSettings(themeIds);
-  const themes = Array.isArray(s.themes)
-    ? themeIds.filter((id) => (s.themes as unknown[]).includes(id))
-    : [];
+  const known = Array.isArray(r.known)
+    ? r.known.filter((k): k is string => typeof k === "string")
+    : // Saved before `known` existed, when Picante was outside "Todas" (ADR 0012).
+      themeIds.filter((id) => id !== "picante");
+  const picked = Array.isArray(s.themes) ? s.themes : [];
+  const hadAll = known.every(
+    (id) => !themeIds.includes(id) || picked.includes(id),
+  );
+  const themes = themeIds.filter(
+    (id) => picked.includes(id) || (hadAll && !known.includes(id)),
+  );
   return {
     settings: {
       players: parsePlayers(s.players) ?? d.players,
@@ -73,6 +82,7 @@ export function parseSaved(raw: unknown, themeIds: readonly string[]): Saved {
           .filter((k): k is string => typeof k === "string")
           .slice(-MAX_USED)
       : [],
+    known: [...themeIds],
   };
 }
 

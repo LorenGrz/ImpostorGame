@@ -28,5 +28,7 @@ be really spicy and to sit among the other themes.
 ## Consequences
 
 - A group that does not want it turns it off once; the choice is saved like any other theme.
-- Someone whose saved settings predate this keeps their saved theme list, so Picante stays off for them
-  until they tap "Todas" or the chip.
+- Saved settings remember which themes existed (`known`). A new theme joins once when the group had every
+  known theme on; turned off afterwards, it stays off. Settings saved before `known` existed count as having
+  every theme but Picante, so last night's phone gets Picante on its next load while a hand-picked list is
+  kept.
