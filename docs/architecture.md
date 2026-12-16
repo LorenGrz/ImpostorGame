@@ -36,7 +36,7 @@ timer), sound. `used` holds `themeId:word` keys of words already played.
   slots, the others slide), or moves it with the arrow keys; the result goes through `moveItem`.
 - **Vote someone out** (ADR 0011): `Vote` lists who is still in; the group taps the most voted and
   confirms with `HoldButton` (700 ms), or calls a tie. `Out` shows the role after another hold; the next
-  `Discuss` is keyed by the debate count so its timer starts over. `Reveal` is the end screen, with the winner.
+  `Discuss` mounts fresh after `Vote`/`Out`, so its timer starts over. `Reveal` is the end screen, with the winner.
 
 ## External services
 

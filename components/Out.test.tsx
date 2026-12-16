@@ -1,13 +1,7 @@
 // @vitest-environment jsdom
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { HOLD_MS } from "./HoldButton";
+import { holdFor } from "./holdFor.test-util";
 import { Out } from "./Out";
 
 beforeAll(() => {
@@ -30,20 +24,10 @@ const renderOut = (props: Partial<Props>) => {
   return all;
 };
 
-const reveal = () => {
-  vi.useFakeTimers();
-  fireEvent.keyDown(
-    screen.getByRole("button", { name: "Mantené para ver qué era" }),
-    { key: " " },
-  );
-  act(() => {
-    vi.advanceTimersByTime(HOLD_MS);
-  });
-  vi.useRealTimers();
-};
+const reveal = () => holdFor("Mantené para ver qué era");
 
 describe("Out", () => {
-  it("should hide the role until the group holds to see it", () => {
+  it("should show the role only when the group holds to see it", () => {
     renderOut({});
     expect(screen.queryByText(/era civil/)).toBeNull();
     reveal();

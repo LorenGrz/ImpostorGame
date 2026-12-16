@@ -1,14 +1,8 @@
 // @vitest-environment jsdom
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
-import { HOLD_MS } from "./HoldButton";
+import { holdFor } from "./holdFor.test-util";
 
 vi.mock("@/lib/sound", () => ({ play: vi.fn(), buzz: vi.fn() }));
 
@@ -53,14 +47,6 @@ describe("App", () => {
     }
     expect(screen.getByText("Empieza")).toBeTruthy();
   };
-  const holdFor = (name: string) => {
-    vi.useFakeTimers();
-    fireEvent.keyDown(screen.getByRole("button", { name }), { key: " " });
-    act(() => {
-      vi.advanceTimersByTime(HOLD_MS);
-    });
-    vi.useRealTimers();
-  };
   const voteOut = (player: string) => {
     fireEvent.click(screen.getByRole("button", { name: "Votar" }));
     fireEvent.click(screen.getByRole("radio", { name: player }));
@@ -72,7 +58,12 @@ describe("App", () => {
     dealAll();
     voteOut("Jugador 2");
     expect(screen.getByText("Jugador 2 era civil")).toBeTruthy();
+    // The next starter is drawn again among those still in: 0.99 picks the last one.
+    vi.spyOn(Math, "random").mockReturnValue(0.99);
     fireEvent.click(screen.getByRole("button", { name: "Seguir debatiendo" }));
+    expect(screen.getByText("Empieza").nextSibling?.textContent).toBe(
+      "Jugador 4",
+    );
     expect(screen.getByText("Afuera: Jugador 2 (civil)")).toBeTruthy();
     voteOut("Jugador 1");
     expect(screen.getByText("¡Jugador 1 era impostor!")).toBeTruthy();

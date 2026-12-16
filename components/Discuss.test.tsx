@@ -112,4 +112,17 @@ describe("Discuss", () => {
     fireEvent.click(screen.getByRole("button", { name: "Votar" }));
     expect(onVote).toHaveBeenCalledOnce();
   });
+
+  it("should highlight Votar and wait for the group when time runs out", () => {
+    const onVote = vi.fn();
+    renderDiscuss(1, false, startGame(round), onVote);
+    fireEvent.click(screen.getByLabelText("Arrancar el tiempo"));
+    act(() => {
+      vi.advanceTimersByTime(61_000);
+    });
+    expect(screen.getByText("¡Tiempo!")).toBeTruthy();
+    const vote = screen.getByRole("button", { name: "Votar" });
+    expect(vote.className).toContain("ring-coral");
+    expect(onVote).not.toHaveBeenCalled();
+  });
 });

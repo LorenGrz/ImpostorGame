@@ -25,10 +25,10 @@ import { Vote } from "./Vote";
 type Screen =
   | { name: "setup" }
   | { name: "pass"; round: Round; index: number; seen: boolean }
-  /** `turn` counts debates, so each one remounts with a fresh timer. */
-  | { name: "discuss"; game: Game; starter: number; turn: number }
-  | { name: "vote"; game: Game; turn: number }
-  | ({ name: "out"; seat: number; turn: number } & Elimination)
+  /** Each debate mounts after Vote/Out, so its timer always starts from zero. */
+  | { name: "discuss"; game: Game; starter: number }
+  | { name: "vote"; game: Game }
+  | ({ name: "out"; seat: number } & Elimination)
   | { name: "end"; game: Game; winner: Winner | null };
 
 const themeIds = themes.map((t) => t.id);
@@ -66,12 +66,11 @@ export function App() {
   };
 
   const toSetup = () => setScreen({ name: "setup" });
-  const debate = (game: Game, turn: number) =>
+  const debate = (game: Game) =>
     setScreen({
       name: "discuss",
       game,
       starter: pickStarter(game, Math.random),
-      turn,
     });
 
   switch (screen.name) {
@@ -106,7 +105,6 @@ export function App() {
                     name: "discuss",
                     game: startGame(round),
                     starter: round.starter,
-                    turn: 0,
                   },
             )
           }
@@ -117,33 +115,30 @@ export function App() {
     case "discuss":
       return (
         <Discuss
-          key={screen.turn}
           game={screen.game}
           starter={screen.starter}
           minutes={settings.minutes}
           feedback={settings.sound}
-          onVote={() =>
-            setScreen({ name: "vote", game: screen.game, turn: screen.turn })
-          }
+          onVote={() => setScreen({ name: "vote", game: screen.game })}
           onExit={toSetup}
         />
       );
     case "vote": {
-      const { game, turn } = screen;
+      const { game } = screen;
       return (
         <Vote
           game={game}
           onEliminate={(seat) =>
-            setScreen({ name: "out", seat, turn, ...eliminate(game, seat) })
+            setScreen({ name: "out", seat, ...eliminate(game, seat) })
           }
-          onTie={() => debate(game, turn + 1)}
+          onTie={() => debate(game)}
           onEnd={() => setScreen({ name: "end", game, winner: null })}
           onExit={toSetup}
         />
       );
     }
     case "out": {
-      const { game, turn } = screen;
+      const { game } = screen;
       const won = winner(game);
       return (
         <Out
@@ -151,7 +146,7 @@ export function App() {
           wasImpostor={screen.wasImpostor}
           impostorsLeft={screen.impostorsLeft}
           over={won !== null}
-          onContinue={() => debate(game, turn + 1)}
+          onContinue={() => debate(game)}
           onEnd={() => setScreen({ name: "end", game, winner: won })}
         />
       );

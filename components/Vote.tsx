@@ -14,7 +14,7 @@ type Props = {
 /** The group votes out loud; here they tap the most voted and confirm with a hold. */
 export function Vote({ game, onEliminate, onTie, onEnd, onExit }: Props) {
   const [chosen, setChosen] = useState<number | null>(null);
-  const name = chosen === null ? null : game.round.players[chosen];
+  const name = chosen === null ? undefined : game.round.players[chosen];
   return (
     <Screen top={<ExitButton onExit={onExit} />}>
       <div className="flex flex-col items-center gap-1 text-center">
@@ -46,7 +46,7 @@ export function Vote({ game, onEliminate, onTie, onEnd, onExit }: Props) {
       </div>
 
       <div className="flex w-full flex-col items-center gap-3">
-        {chosen === null || name === null ? (
+        {chosen === null || name === undefined ? (
           <Button disabled>Elegí a quién votaron</Button>
         ) : (
           <HoldButton

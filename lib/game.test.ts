@@ -54,7 +54,7 @@ describe("eliminate", () => {
     expect(r.impostorsLeft).toBeNull();
   });
 
-  it("should refuse a seat that is already out", () => {
+  it("should refuse a seat when it is already out", () => {
     const g = eliminate(startGame(round(4, [2])), 0).game;
     expect(() => eliminate(g, 0)).toThrow();
   });

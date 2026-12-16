@@ -1,15 +1,9 @@
 // @vitest-environment jsdom
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { eliminate, startGame } from "@/lib/game";
 import { createRound } from "@/lib/round";
-import { HOLD_MS } from "./HoldButton";
+import { holdFor } from "./holdFor.test-util";
 import { Vote } from "./Vote";
 
 beforeAll(() => {
@@ -47,19 +41,11 @@ describe("Vote", () => {
     expect(names).toEqual(["Ana", "Caro", "Dani"]);
   });
 
-  it("should eliminate the chosen player only after a hold", () => {
+  it("should eliminate the chosen player when the group holds to confirm", () => {
     const { onEliminate } = renderVote();
     fireEvent.click(screen.getByRole("radio", { name: "Caro" }));
-    vi.useFakeTimers();
-    const hold = screen.getByRole("button", {
-      name: "Mantené para eliminar a Caro",
-    });
-    fireEvent.keyDown(hold, { key: " " });
     expect(onEliminate).not.toHaveBeenCalled();
-    act(() => {
-      vi.advanceTimersByTime(HOLD_MS);
-    });
-    vi.useRealTimers();
+    holdFor("Mantené para eliminar a Caro");
     expect(onEliminate).toHaveBeenCalledWith(2);
   });
 
@@ -70,11 +56,16 @@ describe("Vote", () => {
     ).toHaveProperty("disabled", true);
   });
 
-  it("should go back to debate on a tie and reveal all when asked", () => {
-    const { onTie, onEnd } = renderVote();
+  it("should go back to debate when the vote is a tie", () => {
+    const { onTie, onEliminate } = renderVote();
     fireEvent.click(screen.getByRole("button", { name: "Empate, nadie sale" }));
-    fireEvent.click(screen.getByRole("button", { name: "Terminar y revelar" }));
     expect(onTie).toHaveBeenCalledOnce();
+    expect(onEliminate).not.toHaveBeenCalled();
+  });
+
+  it("should reveal everything when the group stops the game", () => {
+    const { onEnd } = renderVote();
+    fireEvent.click(screen.getByRole("button", { name: "Terminar y revelar" }));
     expect(onEnd).toHaveBeenCalledOnce();
   });
 });

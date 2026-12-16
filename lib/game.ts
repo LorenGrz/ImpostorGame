@@ -16,8 +16,11 @@ export const startGame = (round: Round): Game => ({ round, out: [] });
 export const alive = (g: Game): number[] =>
   g.round.players.map((_, i) => i).filter((i) => !g.out.includes(i));
 
+export const isImpostor = (g: Game, seat: number): boolean =>
+  g.round.impostors.includes(seat);
+
 const impostorsIn = (g: Game) =>
-  alive(g).filter((i) => g.round.impostors.includes(i)).length;
+  alive(g).filter((i) => isImpostor(g, i)).length;
 
 /** Civilians win when no impostor is left; impostors when they match the civilians left. */
 export function winner(g: Game): Winner | null {
@@ -33,7 +36,7 @@ export function eliminate(g: Game, seat: number): Elimination {
   const game = { round: g.round, out: [...g.out, seat] };
   return {
     game,
-    wasImpostor: g.round.impostors.includes(seat),
+    wasImpostor: isImpostor(g, seat),
     impostorsLeft: g.round.secretCount ? null : impostorsIn(game),
   };
 }

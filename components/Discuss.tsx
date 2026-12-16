@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { Game } from "@/lib/game";
+import { isImpostor, type Game } from "@/lib/game";
 import { buzz, play } from "@/lib/sound";
 import { addTime, left, pause, resume, type Timer } from "@/lib/timer";
 import { Button, ExitButton, Screen } from "./ui";
@@ -34,7 +34,7 @@ export function Discuss({
   const out = game.out
     .map(
       (i) =>
-        `${round.players[i]} (${round.impostors.includes(i) ? "impostor" : "civil"})`,
+        `${round.players[i]} (${isImpostor(game, i) ? "impostor" : "civil"})`,
     )
     .join(", ");
   const total = minutes * 60_000;
