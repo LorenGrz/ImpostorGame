@@ -26,15 +26,26 @@ describe("parseSaved", () => {
 
   it("should add a new theme once when every theme was on", () => {
     const all = [...ids, "series"];
-    const known = (themes: string[]) =>
+    const loadThemes = (themes: string[]) =>
       parseSaved({ settings: { themes }, known: ids }, all).settings.themes;
-    expect(known(ids)).toEqual(all);
-    expect(known(["comida"])).toEqual(["comida"]);
+    expect(loadThemes(ids)).toEqual(all);
+    expect(loadThemes(["comida"])).toEqual(["comida"]);
     // Turned off after it was added: it stays off.
     expect(
       parseSaved({ settings: { themes: ids }, known: all }, all).settings
         .themes,
     ).toEqual(ids);
+  });
+
+  it("should ignore a known theme that left the bank", () => {
+    const saved = {
+      settings: { themes: ["comida"] },
+      known: ["comida", "viejo"],
+    };
+    expect(parseSaved(saved, ["comida", "series"]).settings.themes).toEqual([
+      "comida",
+      "series",
+    ]);
   });
 
   it("should add Picante to settings saved before it joined Todas", () => {
