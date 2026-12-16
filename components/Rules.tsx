@@ -1,4 +1,4 @@
-import { Button, HomeButton } from "./ui";
+import { Button, PageHeader } from "./ui";
 
 const STEPS = [
   [
@@ -21,14 +21,8 @@ const STEPS = [
 
 export function Rules({ onBack }: { onBack: () => void }) {
   return (
-    // Same header as the settings: title at the top, home icon at its right.
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-8 px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-      <header className="flex items-center justify-between gap-3">
-        <h1 className="text-5xl font-extrabold tracking-tight [font-stretch:80%]">
-          Reglas
-        </h1>
-        <HomeButton onHome={onBack} />
-      </header>
+      <PageHeader title="Reglas" onHome={onBack} />
       <ol className="flex flex-col gap-5">
         {STEPS.map(([title, text], i) => (
           <li key={title} className="flex gap-4">

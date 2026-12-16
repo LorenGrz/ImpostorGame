@@ -122,19 +122,13 @@ export function ExitButton({ onExit }: { onExit: () => void }) {
 }
 
 /** A small house at the right edge that goes back to the home screen. */
-export function HomeButton({
-  onHome,
-  className = "",
-}: {
-  onHome: () => void;
-  className?: string;
-}) {
+export function HomeButton({ onHome }: { onHome: () => void }) {
   return (
     <button
       type="button"
       aria-label="Inicio"
       onClick={onHome}
-      className={`-mr-2.5 grid size-11 place-items-center rounded-xl text-chalk transition-transform active:scale-95 ${className}`}
+      className="-mr-2.5 grid size-11 place-items-center rounded-xl text-chalk transition-transform active:scale-95"
     >
       <svg viewBox="0 0 24 24" aria-hidden className="size-6">
         <path
@@ -146,5 +140,23 @@ export function HomeButton({
         />
       </svg>
     </button>
+  );
+}
+
+/** The top of a page: its title, and the home icon at the right edge. */
+export function PageHeader({
+  title,
+  onHome,
+}: {
+  title: string;
+  onHome: () => void;
+}) {
+  return (
+    <header className="flex items-center justify-between gap-3">
+      <h1 className="text-5xl font-extrabold tracking-tight [font-stretch:80%]">
+        {title}
+      </h1>
+      <HomeButton onHome={onHome} />
+    </header>
   );
 }
