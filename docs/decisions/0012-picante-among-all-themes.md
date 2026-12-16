@@ -28,7 +28,6 @@ be really spicy and to sit among the other themes.
 ## Consequences
 
 - A group that does not want it turns it off once; the choice is saved like any other theme.
-- Saved settings remember which themes existed (`known`). A new theme joins once when the group had every
-  known theme on; turned off afterwards, it stays off. Settings saved before `known` existed count as having
-  every theme but Picante, so last night's phone gets Picante on its next load while a hand-picked list is
-  kept.
+- Every phone that already played loads with every theme on, once, whatever it had picked (Loren: "no
+  importa quién lo tenía antes"). Saves now carry `version: 2`; one without it predates this change and its
+  theme list resets to all. After that the group's choices are kept as usual.

@@ -23,10 +23,10 @@ screen, a discriminated union: `home` (Jugar, Reglas → `rules`) → `setup` �
 
 ## Data model
 
-localStorage key `impostor:v1`: `{ settings: Settings, used: string[], known: string[] }`. `Settings` = players
+localStorage key `impostor:v1`: `{ settings: Settings, used: string[], version: 2 }`. `Settings` = players
 (`{ id, name }[]`, 3-20), impostors (number or `"random"`), theme ids (empty while choosing; "Jugar" needs one, and an empty list loads as all), hint mode, minutes (0 = no
-timer), sound. `used` holds `themeId:word` keys of words already played. `known` is the theme ids that existed at
-the last save: a new theme joins once when every known theme was on (ADR 0012).
+timer), sound. `used` holds `themeId:word` keys of words already played. A save without `version: 2` predates Picante joining "Todas" and loads
+with every theme on, once (ADR 0012).
 
 ## Key flows
 
