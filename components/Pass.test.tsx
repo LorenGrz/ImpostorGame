@@ -17,6 +17,7 @@ const round: Round = {
   })),
   impostors: [0],
   starter: 0,
+  secretCount: false,
 };
 
 const pass = (index: number) => (

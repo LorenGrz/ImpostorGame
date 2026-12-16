@@ -7,6 +7,7 @@ import {
   screen,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { eliminate, startGame, type Game } from "@/lib/game";
 import { createRound } from "@/lib/round";
 import { Discuss } from "./Discuss";
 
@@ -28,13 +29,19 @@ afterEach(() => {
   play.mockClear();
 });
 
-const renderDiscuss = (minutes: number, feedback = true) =>
+const renderDiscuss = (
+  minutes: number,
+  feedback = true,
+  game: Game = startGame(round),
+  onVote = () => {},
+) =>
   render(
     <Discuss
-      round={round}
+      game={game}
+      starter={0}
       minutes={minutes}
       feedback={feedback}
-      onReveal={() => {}}
+      onVote={onVote}
       onExit={() => {}}
     />,
   );
@@ -89,5 +96,20 @@ describe("Discuss", () => {
     renderDiscuss(0);
     expect(screen.queryByLabelText("Arrancar el tiempo")).toBeNull();
     expect(screen.getByText(/Debatan sin apuro/)).toBeTruthy();
+  });
+
+  it("should list who is out and their role when someone was voted out", () => {
+    const civilian = round.impostors.includes(1) ? 2 : 1;
+    renderDiscuss(0, true, eliminate(startGame(round), civilian).game);
+    expect(
+      screen.getByText(`Afuera: ${round.players[civilian]} (civil)`),
+    ).toBeTruthy();
+  });
+
+  it("should go to the vote when the group taps Votar", () => {
+    const onVote = vi.fn();
+    renderDiscuss(0, true, startGame(round), onVote);
+    fireEvent.click(screen.getByRole("button", { name: "Votar" }));
+    expect(onVote).toHaveBeenCalledOnce();
   });
 });
