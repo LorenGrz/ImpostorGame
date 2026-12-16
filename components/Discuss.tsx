@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import type { Round } from "@/lib/round";
+import { isImpostor, type Game } from "@/lib/game";
 import { buzz, play } from "@/lib/sound";
 import { addTime, left, pause, resume, type Timer } from "@/lib/timer";
-import { HoldButton } from "./HoldButton";
-import { ExitButton, Screen } from "./ui";
+import { Button, ExitButton, Screen } from "./ui";
 
 type Props = {
-  round: Round;
+  game: Game;
+  /** Seat that opens this debate. */
+  starter: number;
   minutes: number;
   feedback: boolean;
-  onReveal: () => void;
+  onVote: () => void;
   onExit: () => void;
 };
 
@@ -21,7 +22,21 @@ const clock = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 
-export function Discuss({ round, minutes, feedback, onReveal, onExit }: Props) {
+export function Discuss({
+  game,
+  starter,
+  minutes,
+  feedback,
+  onVote,
+  onExit,
+}: Props) {
+  const { round } = game;
+  const out = game.out
+    .map(
+      (i) =>
+        `${round.players[i]} (${isImpostor(game, i) ? "impostor" : "civil"})`,
+    )
+    .join(", ");
   const total = minutes * 60_000;
   const [timer, setTimer] = useState<Timer>({ running: false, left: total });
   const [now, setNow] = useState(() => Date.now());
@@ -66,11 +81,16 @@ export function Discuss({ round, minutes, feedback, onReveal, onExit }: Props) {
       <div className="flex flex-col items-center gap-1 text-center">
         <span className="text-chalk">Empieza</span>
         <span className="text-4xl font-extrabold tracking-tight text-balance [font-stretch:85%]">
-          {round.players[round.starter]}
+          {round.players[starter]}
         </span>
         <span className="mt-2 max-w-64 text-sm text-chalk">
           Cada uno dice una palabra relacionada, en orden.
         </span>
+        {out && (
+          <span className="mt-1 max-w-72 text-sm text-chalk">
+            Afuera: {out}
+          </span>
+        )}
       </div>
 
       {minutes > 0 ? (
@@ -142,7 +162,14 @@ export function Discuss({ round, minutes, feedback, onReveal, onExit }: Props) {
         <p className={`text-center ${done ? "text-paper" : "text-chalk"}`}>
           Voten señalando todos a la vez.
         </p>
-        <HoldButton label="Mantené para revelar" onDone={onReveal} />
+        <Button
+          onClick={onVote}
+          className={
+            done ? "ring-4 ring-coral/70 ring-offset-4 ring-offset-night" : ""
+          }
+        >
+          Votar
+        </Button>
       </div>
     </Screen>
   );

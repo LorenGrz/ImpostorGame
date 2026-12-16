@@ -1,14 +1,8 @@
 // @vitest-environment jsdom
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
-import { HOLD_MS } from "./HoldButton";
+import { holdFor } from "./holdFor.test-util";
 
 vi.mock("@/lib/sound", () => ({ play: vi.fn(), buzz: vi.fn() }));
 
@@ -20,6 +14,7 @@ beforeAll(() => {
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  vi.restoreAllMocks();
 });
 
 const hold = (el: HTMLElement) => {
@@ -36,7 +31,9 @@ describe("App", () => {
     expect(pressed("Picante +18")).toBe("false");
   });
 
-  it("should deal one card per player in list order, then debate and reveal", () => {
+  // Math.random() = 0 makes "Jugador 1" the only impostor and the first to talk.
+  const dealAll = () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Jugar" }));
     for (const n of [1, 2, 3, 4]) {
@@ -49,18 +46,45 @@ describe("App", () => {
       fireEvent.click(screen.getByRole("button", { name: /Listo/ }));
     }
     expect(screen.getByText("Empieza")).toBeTruthy();
+  };
+  const voteOut = (player: string) => {
+    fireEvent.click(screen.getByRole("button", { name: "Votar" }));
+    fireEvent.click(screen.getByRole("radio", { name: player }));
+    holdFor(`Mantené para eliminar a ${player}`);
+    holdFor("Mantené para ver qué era");
+  };
 
-    vi.useFakeTimers();
-    fireEvent.keyDown(
-      screen.getByRole("button", { name: "Mantené para revelar" }),
-      { key: " " },
-    );
-    act(() => {
-      vi.advanceTimersByTime(HOLD_MS);
-    });
-    vi.useRealTimers();
-    expect(screen.getByText(/El impostor era/)).toBeTruthy();
+  it("should keep playing after a civilian is out and end when the impostor is caught", () => {
+    dealAll();
+    voteOut("Jugador 2");
+    expect(screen.getByText("Jugador 2 era civil")).toBeTruthy();
+    // The next starter is drawn again among those still in: 0.99 picks the last one.
+    vi.spyOn(Math, "random").mockReturnValue(0.99);
+    fireEvent.click(screen.getByRole("button", { name: "Seguir debatiendo" }));
+    expect(screen.getByText("Jugador 4")).toBeTruthy();
+    expect(screen.getByText("Afuera: Jugador 2 (civil)")).toBeTruthy();
+    voteOut("Jugador 1");
+    expect(screen.getByText("¡Jugador 1 era impostor!")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Ver el final" }));
+    expect(screen.getByText("Ganaron los civiles")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Otra ronda" })).toBeTruthy();
+  });
+
+  it("should let the impostor win when they match the civilians left", () => {
+    dealAll();
+    voteOut("Jugador 2");
+    fireEvent.click(screen.getByRole("button", { name: "Seguir debatiendo" }));
+    voteOut("Jugador 3");
+    fireEvent.click(screen.getByRole("button", { name: "Ver el final" }));
+    expect(screen.getByText("Ganaron los impostores")).toBeTruthy();
+  });
+
+  it("should debate again without anyone out when the vote is a tie", () => {
+    dealAll();
+    fireEvent.click(screen.getByRole("button", { name: "Votar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Empate, nadie sale" }));
+    expect(screen.getByText("Empieza")).toBeTruthy();
+    expect(screen.queryByText(/Afuera/)).toBeNull();
   });
 
   it("should save the played word so the next round draws another", () => {

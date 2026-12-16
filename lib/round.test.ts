@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRound, maxImpostors } from "./round";
+import { createRound, maxImpostors, type ImpostorCount } from "./round";
 import type { Entry, Theme } from "./words/types";
 
 const pizza: Entry = { word: "Pizza", hint: "Horno", similar: "Empanada" };
@@ -59,6 +59,13 @@ describe("createRound", () => {
           .impostors.length,
       );
     expect([...counts].sort()).toEqual([1, 2]);
+  });
+
+  it("should keep the count secret only when it was drawn at random", () => {
+    const at = (impostors: ImpostorCount) =>
+      createRound({ ...base, impostors }, pizza, food, Math.random).secretCount;
+    expect(at("random")).toBe(true);
+    expect(at(1)).toBe(false);
   });
 
   it("should clamp the impostor count when there are fewer players", () => {

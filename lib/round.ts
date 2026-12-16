@@ -16,6 +16,8 @@ export type Round = {
   /** Player indexes, ascending. */
   impostors: number[];
   starter: number;
+  /** The group picked "Al azar": the app never says how many impostors there are. */
+  secretCount: boolean;
 };
 
 type RoundSettings = {
@@ -65,5 +67,6 @@ export function createRound(
     ),
     impostors,
     starter: randInt(n, rng),
+    secretCount: s.impostors === "random",
   };
 }

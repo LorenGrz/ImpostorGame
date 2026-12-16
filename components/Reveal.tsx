@@ -1,15 +1,33 @@
 import type { CSSProperties } from "react";
+import type { Winner } from "@/lib/game";
 import type { Round } from "@/lib/round";
 import { Button, Screen } from "./ui";
 
-type Props = { round: Round; onAgain: () => void; onSettings: () => void };
+type Props = {
+  round: Round;
+  /** Null when the group stopped the game before it was decided. */
+  winner: Winner | null;
+  onAgain: () => void;
+  onSettings: () => void;
+};
 
-export function Reveal({ round, onAgain, onSettings }: Props) {
+export function Reveal({ round, winner, onAgain, onSettings }: Props) {
   const many = round.impostors.length > 1;
   const staggerBase = round.impostors.length;
   return (
     <Screen top={null}>
       <div className="flex flex-col items-center gap-3 text-center">
+        {winner && (
+          <span
+            className={`land mb-2 text-3xl font-extrabold tracking-tight [font-stretch:85%] ${
+              winner === "impostors" ? "text-coral" : "text-sage"
+            }`}
+          >
+            {winner === "civilians"
+              ? "Ganaron los civiles"
+              : "Ganaron los impostores"}
+          </span>
+        )}
         <span className="land text-chalk">
           {many ? "Los impostores eran" : "El impostor era"}
         </span>

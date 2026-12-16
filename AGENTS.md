@@ -117,6 +117,7 @@ Mechanical rules live in `eslint.config.*`, `tsconfig*.json`, and `.github/workf
 - Secret-revealing controls (`HoldCard`, `HoldButton`) use pointer capture, `touch-action: none` and no context menu; keep that when touching them.
 - The word bank (`lib/words/`) is data: everyday words only, each with a `hint` and a `similar`; `words.test.ts` guards its integrity. Adult themes carry `adult: true` and stay opt-in (ADR 0010).
 - localStorage is an untrusted boundary: `lib/storage.ts` `parseSaved` narrows it.
+- Game rules (who is out, who won, who starts) live in `lib/game.ts`; `App` only moves between screens (ADR 0011).
 
 ## Documentation rules
 

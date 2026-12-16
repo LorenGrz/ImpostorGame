@@ -20,6 +20,7 @@ describe("Reveal", () => {
     render(
       <Reveal
         round={round("none", 2)}
+        winner={null}
         onAgain={() => {}}
         onSettings={() => {}}
       />,
@@ -38,7 +39,12 @@ describe("Reveal", () => {
     ];
     for (const [hint, label, value] of seen) {
       render(
-        <Reveal round={round(hint)} onAgain={() => {}} onSettings={() => {}} />,
+        <Reveal
+          round={round(hint)}
+          winner={null}
+          onAgain={() => {}}
+          onSettings={() => {}}
+        />,
       );
       expect(screen.getByText("El impostor era")).toBeTruthy();
       expect(screen.getByText(label)).toBeTruthy();
@@ -53,6 +59,7 @@ describe("Reveal", () => {
     render(
       <Reveal
         round={round("none")}
+        winner={null}
         onAgain={onAgain}
         onSettings={onSettings}
       />,
@@ -63,5 +70,29 @@ describe("Reveal", () => {
     );
     expect(onAgain).toHaveBeenCalledOnce();
     expect(onSettings).toHaveBeenCalledOnce();
+  });
+
+  it("should name the winning side when the vote decided the game", () => {
+    render(
+      <Reveal
+        round={round("none")}
+        winner="civilians"
+        onAgain={() => {}}
+        onSettings={() => {}}
+      />,
+    );
+    expect(screen.getByText("Ganaron los civiles")).toBeTruthy();
+  });
+
+  it("should name no winner when the group stopped the game", () => {
+    render(
+      <Reveal
+        round={round("none")}
+        winner={null}
+        onAgain={() => {}}
+        onSettings={() => {}}
+      />,
+    );
+    expect(screen.queryByText(/Ganaron/)).toBeNull();
   });
 });
