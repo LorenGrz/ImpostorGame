@@ -1,4 +1,4 @@
-import { Button, HomeButton, Screen } from "./ui";
+import { Button, PageHeader } from "./ui";
 
 const STEPS = [
   [
@@ -21,26 +21,24 @@ const STEPS = [
 
 export function Rules({ onBack }: { onBack: () => void }) {
   return (
-    <Screen top={<HomeButton onHome={onBack} className="ml-auto" />}>
-      <div className="flex w-full flex-col gap-6">
-        <h1 className="text-5xl font-extrabold tracking-tight [font-stretch:80%]">
-          Reglas
-        </h1>
-        <ol className="flex flex-col gap-5">
-          {STEPS.map(([title, text], i) => (
-            <li key={title} className="flex gap-4">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-table font-bold tabular-nums">
-                {i + 1}
-              </span>
-              <span className="flex flex-col gap-1">
-                <span className="text-lg font-bold">{title}</span>
-                <span className="text-chalk">{text}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-8 px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+      <PageHeader title="Reglas" onHome={onBack} />
+      <ol className="flex flex-col gap-5">
+        {STEPS.map(([title, text], i) => (
+          <li key={title} className="flex gap-4">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-table font-bold tabular-nums">
+              {i + 1}
+            </span>
+            <span className="flex flex-col gap-1">
+              <span className="text-lg font-bold">{title}</span>
+              <span className="text-chalk">{text}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-auto">
+        <Button onClick={onBack}>Entendido</Button>
       </div>
-      <Button onClick={onBack}>Entendido</Button>
-    </Screen>
+    </main>
   );
 }
