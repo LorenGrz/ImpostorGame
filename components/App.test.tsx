@@ -117,6 +117,36 @@ describe("App", () => {
     expect(screen.getByRole("button", { name: "Otra ronda" })).toBeTruthy();
   });
 
+  it("should stop on the verdict when one of two impostors is caught", () => {
+    const players = [1, 2, 3, 4, 5].map((id) => ({
+      id,
+      name: `Jugador ${id}`,
+    }));
+    localStorage.setItem(
+      "impostor:v1",
+      JSON.stringify({
+        settings: { players, impostors: 2, themes: ["comida"] },
+        used: [],
+        version: 2,
+      }),
+    );
+    // Math.random() = 0 makes Jugador 1 and Jugador 2 the impostors.
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Jugar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Jugar" }));
+    for (let n = 0; n < 5; n++) {
+      hold(screen.getByLabelText("Mantené apretado para ver tu palabra"));
+      fireEvent.click(screen.getByRole("button", { name: /Listo/ }));
+    }
+    voteOut("Jugador 1");
+    expect(screen.getByText("¡Jugador 1 era impostor!")).toBeTruthy();
+    expect(screen.getByText("Queda 1")).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Seguir debatiendo" }),
+    ).toBeTruthy();
+  });
+
   it("should let the impostor win when they match the civilians left", () => {
     dealAll();
     voteOut("Jugador 2");
