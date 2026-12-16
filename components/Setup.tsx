@@ -195,7 +195,7 @@ export function Setup({
               );
             })}
           </div>
-          <p id={hintTextId} className="text-base text-chalk">
+          <p id={hintTextId} className="text-sm text-chalk">
             {HINTS.find((h) => h.id === s.hint)?.text}
           </p>
         </Section>

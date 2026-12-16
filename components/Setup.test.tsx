@@ -85,7 +85,7 @@ describe("Setup", () => {
     );
   });
 
-  it("should explain only the selected hint mode below the options", () => {
+  it("should explain only the selected hint mode below the options when Parecida is chosen", () => {
     renderSetup({ ...base, hint: "similar" });
     expect(
       screen.getByRole("radiogroup", {
