@@ -1,23 +1,16 @@
+import { useState } from "react";
 import { maxImpostors, type HintMode } from "@/lib/round";
 import { MAX_MINUTES, type Settings } from "@/lib/storage";
 import type { Theme } from "@/lib/words/types";
 import { InstallButton } from "./InstallButton";
 import { PlayerList } from "./PlayerList";
-import { Button, Section, Stepper } from "./ui";
+import { Button, ExitButton, Section, Stepper } from "./ui";
 
-const HINTS: { id: HintMode; title: string; text: string }[] = [
-  { id: "none", title: "Sin pista", text: "Solo sabe que es impostor" },
-  {
-    id: "related",
-    title: "Relacionada",
-    text: "Ve una palabra que se relaciona",
-  },
-  { id: "category", title: "Temática", text: "Ve de qué temática es" },
-  {
-    id: "similar",
-    title: "Parecida",
-    text: "Recibe otra palabra y no sabe que es impostor",
-  },
+const HINTS: { id: HintMode; title: string }[] = [
+  { id: "none", title: "Sin pista" },
+  { id: "related", title: "Relacionada" },
+  { id: "category", title: "Temática" },
+  { id: "similar", title: "Parecida" },
 ];
 
 type Props = {
@@ -25,26 +18,27 @@ type Props = {
   themes: readonly Theme[];
   onChange: (s: Settings) => void;
   onPlay: () => void;
+  onBack: () => void;
 };
 
-export function Setup({ settings: s, themes, onChange, onPlay }: Props) {
+export function Setup({
+  settings: s,
+  themes,
+  onChange,
+  onPlay,
+  onBack,
+}: Props) {
+  const [open, setOpen] = useState(false);
   const set = (patch: Partial<Settings>) => onChange({ ...s, ...patch });
   const max = maxImpostors(s.players.length);
   const count = s.impostors === "random" ? null : Math.min(s.impostors, max);
-  const regular = themes.filter((t) => !t.adult);
-  const adult = themes.filter((t) => t.adult);
-  const all = regular.every((t) => s.themes.includes(t.id));
-  const themeChip = (t: Theme) => (
-    <button
-      key={t.id}
-      type="button"
-      aria-pressed={s.themes.includes(t.id)}
-      onClick={() => toggleTheme(t.id)}
-      className={chip(s.themes.includes(t.id))}
-    >
-      {t.name}
-    </button>
-  );
+  const all = themes.every((t) => s.themes.includes(t.id));
+  const chosen = themes.filter((t) => s.themes.includes(t.id)).length;
+  const summary = all
+    ? `Todas (${themes.length})`
+    : chosen === 0
+      ? "Ninguna"
+      : `${chosen} de ${themes.length}`;
 
   const toggleTheme = (id: string) =>
     set({
@@ -61,14 +55,11 @@ export function Setup({ settings: s, themes, onChange, onPlay }: Props) {
   return (
     <div className="flex min-h-dvh flex-col">
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-10 px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-36">
-        <header className="flex flex-col gap-1">
+        <header className="flex flex-col items-start gap-2">
+          <ExitButton onExit={onBack} label="Inicio" />
           <h1 className="text-5xl font-extrabold tracking-tight [font-stretch:80%]">
-            Impostor
+            Ajustes
           </h1>
-          <p className="text-chalk">
-            Todos reciben la misma palabra menos el impostor. Pasen el celu y
-            descúbranlo.
-          </p>
         </header>
 
         <Section title="Jugadores" aside={`${s.players.length} en la ronda`}>
@@ -77,9 +68,6 @@ export function Setup({ settings: s, themes, onChange, onPlay }: Props) {
             feedback={s.sound}
             onChange={(players) => set({ players })}
           />
-          <p className="text-sm text-chalk">
-            Ordenalos como están sentados: el celu se pasa en ese orden.
-          </p>
         </Section>
 
         <Section
@@ -104,42 +92,66 @@ export function Setup({ settings: s, themes, onChange, onPlay }: Props) {
               Al azar
             </button>
           </div>
-          {count === null && (
-            <p className="text-sm text-chalk">
-              Nadie sabe cuántos hay: entre 1 y {max}.
-            </p>
-          )}
         </Section>
 
-        <Section
-          title="Temáticas"
-          aside={`${regular.filter((t) => s.themes.includes(t.id)).length} de ${regular.length}`}
-        >
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              aria-pressed={all}
-              onClick={() =>
-                set({
-                  themes: themes
-                    .filter((t) => (t.adult ? s.themes.includes(t.id) : !all))
-                    .map((t) => t.id),
-                })
-              }
-              className={chip(all)}
+        <Section title="Temáticas">
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="themes"
+            onClick={() => setOpen(!open)}
+            className="flex h-14 items-center justify-between rounded-2xl bg-table px-4 text-lg font-medium transition-transform duration-150 active:scale-[0.98]"
+          >
+            {summary}
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden
+              className={`size-5 text-chalk transition-transform duration-300 ease-out-soft ${open ? "rotate-180" : ""}`}
             >
-              Todas
-            </button>
-            {regular.map(themeChip)}
-          </div>
-          {adult.length > 0 && (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-3">
-              {adult.map(themeChip)}
-              <span className="text-sm text-chalk">
-                Solo si todos son mayores. No entra en Todas.
-              </span>
+              <path
+                d="m6 9 6 6 6-6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+          {/* Grid rows animate the height; inert keeps the hidden chips out of the tab order. */}
+          <div
+            id="themes"
+            inert={!open}
+            className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out-soft ${
+              open
+                ? "grid-rows-[1fr] opacity-100"
+                : "-mt-3 grid-rows-[0fr] opacity-0"
+            }`}
+          >
+            <div className="flex flex-wrap gap-2 overflow-hidden">
+              <button
+                type="button"
+                aria-pressed={all}
+                onClick={() =>
+                  set({ themes: all ? [] : themes.map((t) => t.id) })
+                }
+                className={chip(all)}
+              >
+                Todas
+              </button>
+              {themes.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  aria-pressed={s.themes.includes(t.id)}
+                  onClick={() => toggleTheme(t.id)}
+                  className={chip(s.themes.includes(t.id))}
+                >
+                  {t.name}
+                </button>
+              ))}
             </div>
-          )}
+          </div>
         </Section>
 
         <Section title="Pista del impostor">
@@ -157,16 +169,11 @@ export function Setup({ settings: s, themes, onChange, onPlay }: Props) {
                   role="radio"
                   aria-checked={on}
                   onClick={() => set({ hint: h.id })}
-                  className={`flex min-h-24 flex-col items-start gap-1 rounded-2xl p-4 text-left transition-[transform,background-color] duration-150 active:scale-[0.98] ${
+                  className={`h-14 rounded-2xl px-4 text-lg font-bold transition-[transform,background-color] duration-150 active:scale-[0.98] ${
                     on ? "bg-paper text-night" : "bg-table"
                   }`}
                 >
-                  <span className="text-lg font-bold">{h.title}</span>
-                  <span
-                    className={`text-sm leading-snug ${on ? "text-night/70" : "text-chalk"}`}
-                  >
-                    {h.text}
-                  </span>
+                  {h.title}
                 </button>
               );
             })}

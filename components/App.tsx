@@ -16,13 +16,17 @@ import { buzz, play } from "@/lib/sound";
 import { load, save, type Saved, type Settings } from "@/lib/storage";
 import { themes } from "@/lib/words";
 import { Discuss } from "./Discuss";
+import { Home } from "./Home";
 import { Out } from "./Out";
 import { Pass } from "./Pass";
 import { Reveal } from "./Reveal";
+import { Rules } from "./Rules";
 import { Setup } from "./Setup";
 import { Vote } from "./Vote";
 
 type Screen =
+  | { name: "home" }
+  | { name: "rules" }
   | { name: "setup" }
   | { name: "pass"; round: Round; index: number; seen: boolean }
   /** Each debate mounts after Vote/Out, so its timer always starts from zero. */
@@ -32,11 +36,10 @@ type Screen =
   | { name: "end"; game: Game; winner: Winner | null };
 
 const themeIds = themes.map((t) => t.id);
-const defaultIds = themes.filter((t) => !t.adult).map((t) => t.id);
 
 export function App() {
-  const [saved, setSaved] = useState<Saved>(() => load(themeIds, defaultIds));
-  const [screen, setScreen] = useState<Screen>({ name: "setup" });
+  const [saved, setSaved] = useState<Saved>(() => load(themeIds));
+  const [screen, setScreen] = useState<Screen>({ name: "home" });
   const { settings } = saved;
 
   useEffect(() => {
@@ -74,6 +77,15 @@ export function App() {
     });
 
   switch (screen.name) {
+    case "home":
+      return (
+        <Home
+          onPlay={() => setScreen({ name: "setup" })}
+          onRules={() => setScreen({ name: "rules" })}
+        />
+      );
+    case "rules":
+      return <Rules onBack={() => setScreen({ name: "home" })} />;
     case "setup":
       return (
         <Setup
@@ -81,6 +93,7 @@ export function App() {
           themes={themes}
           onChange={changeSettings}
           onPlay={startRound}
+          onBack={() => setScreen({ name: "home" })}
         />
       );
     case "pass": {

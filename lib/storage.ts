@@ -4,7 +4,7 @@ import type { HintMode, ImpostorCount } from "./round";
 export type Settings = {
   players: Player[];
   impostors: ImpostorCount;
-  /** Theme ids; empty while the group picks them ("Jugar" needs one). Stored empty, it loads as the default (non-adult) themes. */
+  /** Theme ids; empty while the group picks them ("Jugar" needs one). Stored empty, it loads as all. */
   themes: string[];
   hint: HintMode;
   /** Discussion length; 0 means no timer. */
@@ -48,18 +48,11 @@ function parsePlayers(v: unknown): Player[] | null {
     : null;
 }
 
-/**
- * Narrows whatever is in storage to valid data; anything unknown falls back to the default.
- * `themeIds` are the themes that exist, `defaultIds` the ones a fresh game starts with (adult ones are opt-in).
- */
-export function parseSaved(
-  raw: unknown,
-  themeIds: readonly string[],
-  defaultIds: readonly string[] = themeIds,
-): Saved {
+/** Narrows whatever is in storage to valid data; anything unknown falls back to the default. */
+export function parseSaved(raw: unknown, themeIds: readonly string[]): Saved {
   const r = isRecord(raw) ? raw : {};
   const s = isRecord(r.settings) ? r.settings : {};
-  const d = defaultSettings(defaultIds);
+  const d = defaultSettings(themeIds);
   const themes = Array.isArray(s.themes)
     ? themeIds.filter((id) => (s.themes as unknown[]).includes(id))
     : [];
@@ -83,17 +76,14 @@ export function parseSaved(
   };
 }
 
-export function load(
-  themeIds: readonly string[],
-  defaultIds: readonly string[],
-): Saved {
+export function load(themeIds: readonly string[]): Saved {
   let raw: unknown = null;
   try {
     raw = JSON.parse(localStorage.getItem(KEY) ?? "null");
   } catch {
     // corrupted storage: start fresh
   }
-  return parseSaved(raw, themeIds, defaultIds);
+  return parseSaved(raw, themeIds);
 }
 
 export function save(saved: Saved): void {

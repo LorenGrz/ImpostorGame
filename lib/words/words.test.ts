@@ -13,10 +13,6 @@ describe("themes", () => {
     expect(themes).toHaveLength(16);
   });
 
-  it("should mark only the Picante theme as adult", () => {
-    expect(themes.filter((t) => t.adult).map((t) => t.id)).toEqual(["picante"]);
-  });
-
   it("should have unique ids and non-empty names when listing themes", () => {
     const ids = themes.map((theme) => theme.id);
     expect(new Set(ids).size).toBe(ids.length);

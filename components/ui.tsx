@@ -109,14 +109,20 @@ export function Screen({
   );
 }
 
-export function ExitButton({ onExit }: { onExit: () => void }) {
+export function ExitButton({
+  onExit,
+  label = "Salir",
+}: {
+  onExit: () => void;
+  label?: string;
+}) {
   return (
     <button
       type="button"
       onClick={onExit}
       className="-ml-3 h-11 rounded-xl px-3 text-chalk transition-transform active:scale-95"
     >
-      Salir
+      {label}
     </button>
   );
 }
