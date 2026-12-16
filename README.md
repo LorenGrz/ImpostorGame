@@ -15,7 +15,8 @@ Play it at https://lorengrz.github.io/ImpostorGame/
 - **Repartir**: "Pasale el celu a Ana" y la carta muestra la palabra solo mientras se la mantiene
   apretada. El botón para pasar se habilita después de verla. Las cartas que faltan se ven como un mazo
   que se achica: la usada sale volando y la siguiente sube.
-- **Debate**: la app sortea quién empieza; timer con pausa y +30 s, vibración y sonido al final.
+- **Debate**: la app sortea quién empieza y lo dice en el último botón del reparto ("Listo, empieza Ana");
+  el tiempo arranca solo en cada debate, con pausa y +30 s, vibración y sonido al final.
   Votan señalando a la vez y tocan "Votar".
 - **Votar**: eligen al más votado y lo eliminan manteniendo apretado una vez. Si eso define
   la partida, va directo al final; si no, dice si era civil o impostor (y cuántos quedan) y sigue el debate. "Empate, nadie sale" vuelve a debatir y "Terminar y revelar" corta la partida y

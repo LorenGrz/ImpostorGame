@@ -59,6 +59,22 @@ describe("Pass", () => {
     );
   });
 
+  it("should name who starts on the last button when everyone has seen their word", () => {
+    render(
+      <Pass
+        round={{ ...round, starter: 3 }}
+        index={5}
+        seen
+        onOpen={() => {}}
+        onNext={() => {}}
+        onExit={() => {}}
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: "Listo, empieza Dani" }),
+    ).toBeTruthy();
+  });
+
   it("should name the player when they hold the phone", () => {
     renderAt(2);
     expect(screen.getByText("Caro")).toBeTruthy();

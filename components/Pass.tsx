@@ -72,7 +72,7 @@ export function Pass({ round, index, seen, onOpen, onNext, onExit }: Props) {
           ? "Mirá tu palabra para seguir"
           : next
             ? `Listo, pasale a ${next}`
-            : "Listo, a debatir"}
+            : `Listo, empieza ${round.players[round.starter]}`}
       </Button>
     </Screen>
   );

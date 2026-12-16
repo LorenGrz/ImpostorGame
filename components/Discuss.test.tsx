@@ -47,19 +47,18 @@ const renderDiscuss = (
   );
 
 describe("Discuss", () => {
-  it("should name who starts and wait for a tap before counting", () => {
+  it("should name who starts and count down without a tap", () => {
     renderDiscuss(1);
     expect(screen.getByText("Ana")).toBeTruthy();
-    expect(screen.getByText("1:00")).toBeTruthy();
+    expect(screen.getByLabelText("Pausar")).toBeTruthy();
     act(() => {
       vi.advanceTimersByTime(5_000);
     });
-    expect(screen.getByText("1:00")).toBeTruthy();
+    expect(screen.getByText("0:55")).toBeTruthy();
   });
 
   it("should count down, pause, add 30 seconds and alert once at the end", () => {
     renderDiscuss(1);
-    fireEvent.click(screen.getByLabelText("Arrancar el tiempo"));
     act(() => {
       vi.advanceTimersByTime(10_000);
     });
@@ -84,7 +83,6 @@ describe("Discuss", () => {
 
   it("should stay silent at the end when sound is off", () => {
     renderDiscuss(1, false);
-    fireEvent.click(screen.getByLabelText("Arrancar el tiempo"));
     act(() => {
       vi.advanceTimersByTime(61_000);
     });
@@ -94,7 +92,8 @@ describe("Discuss", () => {
 
   it("should show no timer when minutes is zero", () => {
     renderDiscuss(0);
-    expect(screen.queryByLabelText("Arrancar el tiempo")).toBeNull();
+    expect(screen.queryByLabelText("Pausar")).toBeNull();
+    expect(screen.queryByText("+30 segundos")).toBeNull();
     expect(screen.getByText(/Debatan sin apuro/)).toBeTruthy();
   });
 
@@ -116,7 +115,6 @@ describe("Discuss", () => {
   it("should highlight Votar and wait for the group when time runs out", () => {
     const onVote = vi.fn();
     renderDiscuss(1, false, startGame(round), onVote);
-    fireEvent.click(screen.getByLabelText("Arrancar el tiempo"));
     act(() => {
       vi.advanceTimersByTime(61_000);
     });
