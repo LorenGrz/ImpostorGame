@@ -19,6 +19,7 @@ Play it at https://lorengrz.github.io/ImpostorGame/
   civiles si atrapan a todos los impostores; ganan los impostores si quedan tantos como civiles.
 - **Final**: quién ganó, impostor(es), la palabra y lo que vio el impostor. "Otra ronda" saca otra palabra:
   no se repite ninguna hasta agotar las temáticas elegidas.
+- **Transiciones**: cada cambio de pantalla se desliza; avanzar entra desde la derecha y volver al inicio o a los ajustes, desde la izquierda.
 - **Instalable y offline**: botón en el setup (Android/Chrome abre el instalador; en iPhone muestra
   los pasos de Safari). Después de la primera visita anda sin internet.
 

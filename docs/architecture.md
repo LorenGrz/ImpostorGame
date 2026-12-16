@@ -30,6 +30,7 @@ with every theme on, once (ADR 0012).
 
 ## Key flows
 
+- **Changing views**: every change of `screen.name` goes through `App`'s `setScreen`, which wraps it in `document.startViewTransition` (`flushSync` inside, then scroll to top). Forward slides in from the right; going back to `home`, or to `setup` from a game screen, slides in from the left (`html[data-nav]`, `view-in`/`view-out` in `globals.css`). Updates within one view (the next player in `Pass`) skip it. Without the API, or with reduced motion, the view swaps at once.
 - **Pass the phone**: `Pass` stays mounted across players; every card still to deal peeks as a deck under the current one (thinner edges when more are left), the used card flies off face down (a decorative copy keyed per player, never the secret) and the next one rises from the deck. Pure CSS (`deck-card`, `fly-out`, `deal-in`, `name-in` in `globals.css`).
 - **Reveal a card**: `HoldCard` shows the face only while a pointer (or Space/Enter) holds it; the
   first press marks the player as seen, which enables "Listo, pasale a …".
