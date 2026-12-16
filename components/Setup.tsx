@@ -130,8 +130,8 @@ export function Setup({
             }`}
           >
             {/* The padding leaves room for the focus ring that overflow would cut. */}
-            <div className="-m-1 overflow-hidden">
-              <div className="flex flex-wrap gap-2 p-1">
+            <div className="-m-1.5 overflow-hidden">
+              <div className="flex flex-wrap gap-2 p-1.5">
                 <button
                   type="button"
                   aria-pressed={all}
