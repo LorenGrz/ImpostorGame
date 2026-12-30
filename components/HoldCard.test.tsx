@@ -15,6 +15,7 @@ describe("HoldCard", () => {
       <HoldCard
         card={{ kind: "word", word: "Pizza" }}
         hint="none"
+        seen={false}
         onOpen={onOpen}
       />,
     );
@@ -32,6 +33,7 @@ describe("HoldCard", () => {
       <HoldCard
         card={{ kind: "impostor", clue: "Comida" }}
         hint="category"
+        seen={false}
         onOpen={() => {}}
       />,
     );
@@ -39,5 +41,19 @@ describe("HoldCard", () => {
     expect(screen.getByText("Sos el impostor")).toBeTruthy();
     expect(screen.getByText("Temática")).toBeTruthy();
     expect(screen.getByText("Comida")).toBeTruthy();
+  });
+
+  it("should ask to tap Listo and still reopen when the card was already seen", () => {
+    render(
+      <HoldCard
+        card={{ kind: "word", word: "Pizza" }}
+        hint="none"
+        seen
+        onOpen={() => {}}
+      />,
+    );
+    expect(screen.getByText("Tocá Listo antes de pasarlo")).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole("button"), { key: " " });
+    expect(screen.getByText("Pizza")).toBeTruthy();
   });
 });

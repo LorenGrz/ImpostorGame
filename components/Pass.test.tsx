@@ -20,11 +20,11 @@ const round: Round = {
   secretCount: false,
 };
 
-const pass = (index: number) => (
+const pass = (index: number, seen = false) => (
   <Pass
     round={round}
     index={index}
-    seen={false}
+    seen={seen}
     onOpen={() => {}}
     onNext={() => {}}
     onExit={() => {}}
@@ -78,6 +78,21 @@ describe("Pass", () => {
   it("should name the player when they hold the phone", () => {
     renderAt(2);
     expect(screen.getByText("Caro")).toBeTruthy();
+  });
+
+  it("should point the header to the next player when the holder has opened the card", () => {
+    const { rerender } = renderAt(2);
+    rerender(pass(2, true));
+    expect(screen.getByText("Pasale el celu a")).toBeTruthy();
+    expect(screen.getByText("Dani")).toBeTruthy();
+    expect(screen.queryByText("Caro")).toBeNull();
+  });
+
+  it("should say who starts in the header when the last player has opened the card", () => {
+    render(pass(5, true));
+    expect(screen.getByText("Empieza")).toBeTruthy();
+    expect(screen.getByText("Ana")).toBeTruthy();
+    expect(screen.queryByText("Pasale el celu a")).toBeNull();
   });
 
   it("should close the next card when the phone moves on while one is held", () => {

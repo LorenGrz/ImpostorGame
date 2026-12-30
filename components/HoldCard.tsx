@@ -4,6 +4,8 @@ import type { Card, HintMode } from "@/lib/round";
 type Props = {
   card: Card;
   hint: HintMode;
+  /** Already opened: closed, it asks for "Listo" so the next player does not open this same card. */
+  seen: boolean;
   /** Called on every press; the screen enables "next" after the first. */
   onOpen: () => void;
 };
@@ -13,7 +15,7 @@ const lenOf = (text: string) =>
   Math.max(4, ...text.split(" ").map((w) => w.length));
 
 /** The secret shows only while a finger (or Space/Enter) holds the card down. */
-export function HoldCard({ card, hint, onOpen }: Props) {
+export function HoldCard({ card, hint, seen, onOpen }: Props) {
   const [held, setHeld] = useState(false);
   const open = () => {
     if (held) return;
@@ -25,7 +27,13 @@ export function HoldCard({ card, hint, onOpen }: Props) {
   return (
     <button
       type="button"
-      aria-label={held ? undefined : "Mantené apretado para ver tu palabra"}
+      aria-label={
+        held
+          ? undefined
+          : seen
+            ? "Tocá Listo antes de pasarlo, o mantené apretado para ver tu palabra otra vez"
+            : "Mantené apretado para ver tu palabra"
+      }
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);
         open();
@@ -53,7 +61,9 @@ export function HoldCard({ card, hint, onOpen }: Props) {
       ) : (
         <span className="card-back absolute inset-0 flex flex-col items-center justify-center gap-6 text-night">
           <span className="thumb size-20 rounded-full border-2 border-night/40" />
-          <span className="text-lg font-semibold">Mantené apretado</span>
+          <span className="text-lg font-semibold">
+            {seen ? "Tocá Listo antes de pasarlo" : "Mantené apretado"}
+          </span>
         </span>
       )}
     </button>
