@@ -35,7 +35,7 @@ describe("App", () => {
       fireEvent.click(screen.getByRole("button", { name: "Jugar" }));
       fireEvent.click(screen.getByRole("button", { name: "Jugar" }));
       hold(screen.getByLabelText("Mantené apretado para ver tu palabra"));
-      fireEvent.click(screen.getByRole("button", { name: /Listo/ }));
+      fireEvent.click(screen.getByRole("button", { name: /^Listo/ }));
       // The next player stays in the same view: the deck animates, not the page.
       expect(navs).toEqual(["forward", "forward"]);
       fireEvent.click(screen.getByRole("button", { name: "Salir" }));
@@ -92,7 +92,7 @@ describe("App", () => {
       });
       expect(next).toHaveProperty("disabled", true);
       hold(screen.getByLabelText("Mantené apretado para ver tu palabra"));
-      fireEvent.click(screen.getByRole("button", { name: /Listo/ }));
+      fireEvent.click(screen.getByRole("button", { name: /^Listo/ }));
     }
     expect(screen.getByText("Empieza")).toBeTruthy();
   };
@@ -137,7 +137,7 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: "Jugar" }));
     for (let n = 0; n < 5; n++) {
       hold(screen.getByLabelText("Mantené apretado para ver tu palabra"));
-      fireEvent.click(screen.getByRole("button", { name: /Listo/ }));
+      fireEvent.click(screen.getByRole("button", { name: /^Listo/ }));
     }
     voteOut("Jugador 1");
     expect(screen.getByText("¡Jugador 1 era impostor!")).toBeTruthy();

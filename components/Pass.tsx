@@ -18,6 +18,9 @@ export function Pass({ round, index, seen, onOpen, onNext, onExit }: Props) {
   const total = round.players.length;
   const next = round.players[index + 1];
   const left = total - index - 1;
+  const starter = round.players[round.starter];
+  // Once the holder opens the card, the header already points to whoever comes next.
+  const turn = seen ? index + 1 : index;
   // The deck gets shallower with every pass; with many left the edges get thinner.
   const depth = Math.min(9 * left, 12 + 2 * left);
   const step = depth / Math.max(left, 1);
@@ -33,12 +36,14 @@ export function Pass({ round, index, seen, onOpen, onNext, onExit }: Props) {
       }
     >
       <div className="flex flex-col items-center gap-1 text-center">
-        <span className="text-chalk">Pasale el celu a</span>
+        <span className="text-chalk">
+          {turn < total ? "Pasale el celu a" : "Empieza"}
+        </span>
         <span
-          key={index}
+          key={turn}
           className="name-in text-4xl font-extrabold tracking-tight text-balance [font-stretch:85%]"
         >
-          {round.players[index]}
+          {round.players[turn] ?? starter}
         </span>
       </div>
       {/* The deck: the cards still to deal peek under this one, and the used one flies off. */}
@@ -56,7 +61,7 @@ export function Pass({ round, index, seen, onOpen, onNext, onExit }: Props) {
           key={index}
           className={index > 0 ? "deal-in relative" : "relative"}
         >
-          <HoldCard card={card} hint={round.hint} onOpen={onOpen} />
+          <HoldCard card={card} hint={round.hint} seen={seen} onOpen={onOpen} />
         </div>
         {index > 0 && (
           <span
@@ -72,7 +77,7 @@ export function Pass({ round, index, seen, onOpen, onNext, onExit }: Props) {
           ? "Mirá tu palabra para seguir"
           : next
             ? `Listo, pasale a ${next}`
-            : `Listo, empieza ${round.players[round.starter]}`}
+            : `Listo, empieza ${starter}`}
       </Button>
     </Screen>
   );

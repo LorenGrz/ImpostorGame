@@ -13,7 +13,8 @@ Play it at https://lorengrz.github.io/ImpostorGame/
 - **Pista del impostor**: sin pista, palabra relacionada, la temática, o una palabra parecida (el
   impostor recibe otra palabra y no sabe que es impostor).
 - **Repartir**: "Pasale el celu a Ana" y la carta muestra la palabra solo mientras se la mantiene
-  apretada. El botón para pasar se habilita después de verla. Las cartas que faltan se ven como un mazo
+  apretada. Al abrirla, el texto de arriba ya nombra al siguiente (o a quien empieza, con el último) y
+  la carta cerrada pide tocar "Listo" antes de pasarlo. El botón para pasar se habilita después de verla. Las cartas que faltan se ven como un mazo
   que se achica: la usada sale volando y la siguiente sube.
 - **Debate**: la app sortea quién empieza y lo dice en el último botón del reparto ("Listo, empieza Ana");
   el tiempo arranca solo en cada debate, con pausa y +30 s, vibración y sonido al final.
